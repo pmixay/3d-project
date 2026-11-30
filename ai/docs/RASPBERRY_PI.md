@@ -67,6 +67,14 @@ ssh <user>@<raspberry-pi-ip> sudo systemctl restart hercules
 ```
 Until the file is copied, the Pi runs the FP32 model as a fallback. The dashboard pill then shows **model FP32 (fallback)** in yellow. On 1 GB that works but leaves little RAM spare, so copy the INT8 file before the first real print. Calibration uses frames of healthy prints from a *different* printer (CC-BY-4.0); no labels are involved. On the same software versions the build is bit-identical.
 
+### 3.2 Save the empty-bed reference for the start check (once)
+
+Clear the bed, home the printer (`G28` in Mainsail, so the head sits where START_PRINT leaves it), then press **"Bed is clear: save reference"** in the dashboard's *Start check* card, and **"Run check now"** to see it pass. From then on, every print start is checked:
+- leftover spaghetti **pauses** the print;
+- other objects (a finished part, a tool) **warn**. After 3–5 starts without false warnings, set `[start_check] objects_action = "block"`.
+
+Save a new reference after moving the camera or changing the ROI.
+
 On the BTT Pi, allow the Raspberry Pi to use Moonraker. In `moonraker.conf`, under `[authorization]`, add its address to `trusted_clients` (or set `moonraker.api_key` instead).
 
 ## 4. Pi defaults and why

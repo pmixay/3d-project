@@ -54,6 +54,7 @@ class DetectorCfg:
     threads: int = 0              # 0 = library default
     box_threshold: float = 0.08   # per-box confidence floor (Obico ml_api default)
     nms_threshold: float = 0.45
+    tta_flip: bool = False        # also score the mirrored frame (2x compute; EVALUATION 13)
 
 
 @dc.dataclass

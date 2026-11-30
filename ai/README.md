@@ -20,8 +20,12 @@ Everything runs locally: no cloud service, account or subscription is needed.
 | Spaghetti / filament mess / extrusion into the air | **Supported** | 3/3 recorded spaghetti failures detected, 1–4 min after the first loose strand; 0 false alarms in 5.4 h of normal printing (one public dataset, another printer; 95 % upper bound 0.56 false alarms/h) ([EVALUATION](docs/EVALUATION.md)) |
 | Camera offline / stream unavailable / stalled | **Supported** | automated tests (USB, MJPEG, snapshot, reconnect) |
 | Frozen image, covered lens, unusable lighting, heavy sensor noise | **Supported** | automated tests; noise flag: 0/340 clean vs 87/87 noisy real frames flagged |
+| **Start check: leftover spaghetti on the bed** before a print | **Supported, blocks the print** | 9/9 leftover nests blocked, 0/18 clear beds blocked (EVALUATION § 10) |
+| **Start check: leftover part / forgotten object** before a print | **Supported, warns** (can be set to block) | objects ≥ ~2 cm found 108/108 on an unchanged scene; dark-on-dark and smaller objects missed; false warnings must be checked on our printer (EVALUATION § 10) |
+| **Nozzle clog / filament out** ("the print stops growing") | **Supported** | 25/25 simulated clogs detected after ~8.6 min, 0 false alarms in 5.4 h (EVALUATION § 11) |
+| Nozzle clumping / blob on the nozzle | Partly: through the spaghetti detector and the clog detector | **not validated**, no public data (EVALUATION § 12) |
 | Part detached from the bed | Partly: only once the loose part produces visible mess | not separately validated, no labelled data |
-| Layer shift, warping, under-extrusion, first-layer defects | **Not supported** | 0/3 recorded layer shifts alerted (max. score 0.30 < warning 0.38); the network was not trained for these classes (see EVALUATION) |
+| Layer shift, warping, under-extrusion (partial clog), first-layer defects | **Not supported** | 0/3 recorded layer shifts alerted (max. score 0.30 < warning 0.38); the network was not trained for these classes (see EVALUATION) |
 
 We do not claim a defect class unless a measurement supports it.
 

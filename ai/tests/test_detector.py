@@ -101,3 +101,21 @@ def test_missing_int8_model_falls_back_to_fp32(tmp_path):
     assert det.fallback_used and det.model_path == MODEL
     with pytest.raises(FileNotFoundError, match="build_int8"):
         Detector(DetectorCfg(model_path=str(tmp_path / "missing.onnx"), model_url="", model_sha256=""))
+
+
+@needs_model
+def test_tta_flip_averages_original_and_mirrored():
+    import cv2
+    frames = sorted(glob.glob(os.path.join(ROOT, "data/zenodo_fffqc/test_extrusion_error_print_camera2/frame_0017*.jpg")))
+    if not frames:
+        pytest.skip("evaluation data not downloaded")
+    img = cv2.imread(frames[0])
+    cfg = Config()
+    det = Detector(cfg.detector)
+    a = det.detect(img, cfg.pipeline).p
+    b = det.detect(cv2.flip(img, 1), cfg.pipeline).p
+    cfg.detector.tta_flip = True
+    t = Detector(cfg.detector).detect(img, cfg.pipeline)
+    assert t.p == pytest.approx((a + b) / 2, abs=1e-4)
+    H, W = img.shape[:2]
+    assert all(0 <= x.x1 < x.x2 <= W for x in t.boxes)

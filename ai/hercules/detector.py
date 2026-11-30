@@ -182,9 +182,21 @@ class Detector:
         vh, vw = view.shape[:2]
         t0 = time.perf_counter()
         b, c = self.raw(view)
-        latency = (time.perf_counter() - t0) * 1000
         boxes = postprocess(b, c, vw, vh, thr, self.cfg.nms_threshold, ox, oy)
-        return score_boxes(boxes, W, H, pcfg, latency)
+        if not self.cfg.tta_flip:
+            return score_boxes(boxes, W, H, pcfg, (time.perf_counter() - t0) * 1000)
+        # test-time augmentation: also score the mirrored image and average the two frame
+        # scores (EVALUATION 13: 70x fewer false-positive frames). Boxes shown: original image.
+        b2, c2 = self.raw(cv2.flip(view, 1))
+        boxes2 = postprocess(b2, c2, vw, vh, thr, self.cfg.nms_threshold, 0, oy)
+        for x in boxes2:                    # mirror back into full-frame coordinates
+            x.x1, x.x2 = ox + vw - x.x2, ox + vw - x.x1
+        latency = (time.perf_counter() - t0) * 1000
+        d = score_boxes(boxes, W, H, pcfg, latency)
+        d2 = score_boxes(boxes2, W, H, pcfg, latency)
+        d.p = (d.p + d2.p) / 2
+        d.max_conf = (d.max_conf + d2.max_conf) / 2
+        return d
 
 
 def postprocess(b, c, vw, vh, thr, nms_thr, ox=0, oy=0) -> list[Box]:

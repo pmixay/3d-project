@@ -157,6 +157,11 @@ def load_cache(path):
 def simulate(cfg: Config, session_dir: str, rows: list, interval: float, read_images=True,
              engine: str = "hercules", perturbation: str | None = None, detector=None):
     """rows may carry "boxes_tta" (mirrored-frame detections) for test-time augmentation."""
+    if not read_images:
+        # synthetic stand-in images would look "unchanged"/"blurred" to the frame checks and make
+        # the analyser reuse stale scores: without real images the checks must be off
+        cfg = copy.deepcopy(cfg)
+        cfg.pipeline.skip_duplicates = cfg.pipeline.skip_blurred = False
     an = Analyzer(cfg, detector=detector or CachedDetector())
     if engine == "obico":
         an.tracker = ObicoTracker()
