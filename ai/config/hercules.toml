@@ -25,6 +25,9 @@ backend = "onnxruntime"      # or "opencv"
 providers = "auto"           # auto | cpu | e.g. "OpenVINOExecutionProvider"
 threads = 0                  # 0 = all cores; set 2 to leave cores free on a shared host
 box_threshold = 0.08
+tta_flip = true              # also score the mirrored frame: 70x fewer false-positive frames, 0-13 s
+                             # earlier alerts (EVALUATION section 13); 2x inference - set false if a slow
+                             # host cannot finish an analysis within interval_s
 
 [pipeline]
 interval_s = 3.0             # see docs/EVALUATION.md for the measured effect of this value

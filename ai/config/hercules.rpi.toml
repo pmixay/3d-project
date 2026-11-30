@@ -25,6 +25,9 @@ backend = "onnxruntime"
 providers = "cpu"
 threads = 3                  # leave one core for the camera, the dashboard and the OS
 box_threshold = 0.08
+tta_flip = true              # also score the mirrored frame: 70x fewer false-positive frames, 0-13 s
+                             # earlier alerts (EVALUATION section 13); 2x inference - set false if a slow
+                             # host cannot finish an analysis within interval_s
 
 [pipeline]
 interval_s = 12.0            # measured: 12 s detects as fast as every frame (EVALUATION sections 3 and 7)

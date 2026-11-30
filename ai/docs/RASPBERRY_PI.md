@@ -85,6 +85,7 @@ On the BTT Pi, allow the Raspberry Pi to use Moonraker. In `moonraker.conf`, und
 | `camera.width × height, fps` | 1280×720, 5 fps | the network sees 416×416 anyway; fewer frames = less CPU for JPEG encoding |
 | `detector.model_path` | INT8, fallback FP32 | 1 GB RAM: INT8 measured 268 MB vs 433 MB process RAM and 2.25× faster (1 thread) on x86; same 3/3 detections and 0 false alarms; warnings 12–48 s later, pause 24–73 s later (EVALUATION § 7) |
 | `detector.threads` | 3 | one core stays free for the camera, the dashboard and the OS |
+| `detector.tta_flip` | true | also scores the mirrored frame: 0–13 s earlier alerts and no false-positive frames with INT8 (EVALUATION § 13); doubles inference time |
 | `pipeline.roi_mode` | crop | once the ROI is drawn, only the bed goes to the network: more pixels on the print, measured faster on distant views (EVALUATION § 5c) |
 | `pipeline.interval_s` | 12 s | measured on recorded prints: 12 s detects as fast as analysing every frame, for FP32 and INT8 (EVALUATION § 3, § 7); least CPU on a small Pi |
 | `web.stream_fps / stream_width` | 2 fps, 640 px | live-view encoding costs CPU |
@@ -103,7 +104,7 @@ vcgencmd measure_temp; vcgencmd get_throttled     # 0x0 = never throttled
 ```
 Commit the JSON. How to read the result:
 - If one analysis takes less than `interval_s`, the system keeps up. Raise `interval_s` to 12 if the CPU stays busy: per the measured sweep, detection speed is the same up to 12 s.
-- If one analysis takes longer than the interval, lower `detector.threads` to 2 (less contention with the camera) or raise `interval_s` to 20. Above 12 s, detection gets 10–35 s slower per the measured sweep.
+- If one analysis takes longer than the interval: first set `detector.tta_flip = false` (halves the network time), then lower `detector.threads` to 2, or raise `interval_s` to 20. Above 12 s, detection gets 10–35 s slower per the measured sweep.
 - Check free RAM while printing with `free -m`. With INT8 there should be several hundred MB available on a 1 GB Pi.
 
 ## 6. Troubleshooting (Pi-specific)

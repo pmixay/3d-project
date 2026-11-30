@@ -53,3 +53,16 @@ $PY tools/benchmark.py --frames data/zenodo_fffqc/test_extrusion_error_print_cam
 $PY tools/noise_check.py
 # 40-minute soak test of the live service
 $PY tools/soak.py --source data/zenodo_fffqc/test_no_error_print_camera2 --minutes 40 --interval 1 --speed 4 --sample 60 --out $R/soak_40min.json
+# start check (EVALUATION 10)
+$PY tools/eval_startcheck.py --out $R/eval_startcheck.json
+# nozzle clog: traces + leave-one-view-out analysis + shipped detector end to end (EVALUATION 11)
+$PY tools/eval_growth.py --out $R/eval_growth_traces.json
+$PY tools/analyze_growth_relative.py $R/eval_growth_traces.json 0.7 $R/eval_growth.json 60
+$PY tools/eval_growth.py --deployed --out $R/eval_growth_deployed.json
+# model improvement study (EVALUATION 13): test-time augmentation and cross-validated tuning
+$PY tools/score_sessions.py data/zenodo_fffqc/test_* --flip --cache data/cache_flip
+$PY tools/evaluate.py --tta-cache data/cache_flip --intervals 3 12 --no-images --out $R/eval_tta.json
+$PY tools/score_sessions.py data/zenodo_fffqc/test_* --flip --model models/obico-failure-int8-qdq.onnx --cache data/cache_int8_flip
+$PY tools/evaluate.py --cache data/cache_int8 --tta-cache data/cache_int8_flip --intervals 3 12 --no-images --out $R/eval_int8_tta.json
+$PY tools/tune_decision.py --interval 12 --out $R/tune_decision.json
+$PY tools/tune_decision.py --interval 12 --max-margin 0.6 --out $R/tune_decision_margin.json

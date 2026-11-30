@@ -144,6 +144,8 @@ The team's camera is a cheap CSI module. Its real images could not be tested yet
 | cheap module + average_frames 4 | bed ROI, filter | 3/3 | 110, 127, 200 | 0 (0.0) |
 | cheap module + average_frames 4 | bed ROI, **crop** | 3/3 | 97, 151, 200 | 0 (0.0) |
 
+*Correction (Nov 30):* the dataset's camera folder names do not map to the same physical camera across print types. The ROI file now assigns every print to its physical view (A, B, C). The ROIs of the **spaghetti** prints were drawn on those prints and are unchanged. In filter mode the ROI can only remove boxes, so the filter rows above cannot get worse for the normal prints. The **crop** rows were re-run with the corrected mapping and gave identical results.
+
 **What this shows**
 1. **The bed ROI matters most.** Every false alarm in every noisy or cheap condition came from the camera-1 view, where the network fires on the cluttered lab background (another printer, cables) once the image is grainy: all 58 boxes in a one-off 29-frame check sat in that background. With a rectangle around the bed, every condition here had **0 false alarms**.
 2. **Resolution has a floor.** At 320×180 the distant views (cameras 2 and 3) fall from scores of 1.6–2.4 to 0.13–0.22, so only 1/3 failures is detected (2/3 with crop). At 640×360 all three are detected. **Run the camera at 1280×720 or at least 640×480**, and mount it so the bed fills most of the picture.
@@ -334,7 +336,7 @@ Every idea below was measured on the 9 recorded prints. A change was adopted onl
 | **Crop to the bed ROI** (§ 5c) | latency on a distant view 193 → 98 s; removes background false alarms under noise | **yes, default** |
 | **Relative-growth clog detector** (§ 11) | new failure class: 25/25 simulated clogs, 0 false alarms | **yes** |
 | **Start check** (§ 10) | new: leftover spaghetti 9/9 blocked, 0 false blocks | **yes** |
-| **Test-time augmentation**: average the scores of the frame and its mirror image | see table below | **option** (`detector.tta_flip`), on in the Pi preset (see below) |
+| **Test-time augmentation**: average the scores of the frame and its mirror image | 70× fewer false-positive frames; 0–13 s earlier alerts with INT8 | **yes**, on in both deployment configs (`detector.tta_flip`) |
 | **Decision tuning by leave-one-camera-view-out** (τ 15–90 s × warning 0.25–0.55 × gate 1–3) | settings chosen on two views raised **1 false alarm** on the held-out third view (view A), and were 10–35 s faster on the other two. Requiring a safety margin on the training views gave the same choice | **no**: defaults kept |
 | INT8 model (§ 7) | 2.25× faster, 165 MB less RAM, same detections, 12–48 s later warnings | **Pi only** |
 | Fine-tuning the network | not attempted. The recordings have no bounding-box labels, only 3 failing prints from one printer and one filament, and an independent study found no gain worth shipping (RESEARCH § 2) | no |
@@ -355,6 +357,13 @@ Every idea below was measured on the 9 recorded prints. A change was adopted onl
 
 On these recordings the temporal engine already absorbed the stray frames, so detection per print barely changes. The value of TTA is the **70× lower rate of false-positive frames**: a large safety margin for a new camera or a busier scene. Its cost is a second network run per analysis.
 
-INT8_TTA_SECTION
+**Test-time augmentation with the INT8 model (the Pi setup)** — [`results/eval_int8_tta.json`](results/eval_int8_tta.json):
+
+| INT8 | Warning, 12 s interval | Pause, 12 s interval | False alarms | FP frames at p ≥ 0.38 | Recall at 0.1 % FPR | AUROC |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: |
+| single image | 108, 123, 209 s | 157, 171, 282 s | 0 | 0.04 % | 0.939 | 0.972 |
+| **mirror-averaged** | **96, 123, 198 s** | **144, 171, 270 s** | 0 | **0.00 %** | **0.955** | 0.977 |
+
+With INT8, TTA also gives earlier alerts and pauses (0–13 s), recovering part of INT8's delay against FP32. **It is switched on in both deployment configs** (`tta_flip = true` in `config/hercules.toml` and `hercules.rpi.toml`). It doubles the network time per analysis. On x86 that is +60–90 ms; on the Pi it is not measured. Switch it off if one analysis does not finish within `interval_s` (RASPBERRY_PI.md § 5).
 
 **Why defaults were not re-tuned.** The camera views differ too much: a quiet view lets almost any setting pass without a false alarm, and a busy one does not. Settings chosen on two views failed on the third. The original settings (Obico's published thresholds, our 60 s window and evidence gate) are the only ones that had no false alarm on every view. Re-tune only with recordings from *our* camera, using `tools/tune_decision.py`.
