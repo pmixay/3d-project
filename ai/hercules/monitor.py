@@ -4,9 +4,11 @@ from __future__ import annotations
 import collections
 import json
 import logging
+import os
 import threading
 import time
 
+import cv2
 import requests
 
 from . import overlay
@@ -17,6 +19,8 @@ from .incidents import CATEGORY_LABELS, IncidentStore
 from .metrics import Metrics
 from .moonraker import Moonraker
 from .pipeline import Analyzer, StepResult
+from .growth import GrowthMonitor
+from .startcheck import ReferenceStore, annotate, run_check
 from .temporal import Persistent
 
 log = logging.getLogger("hercules.monitor")
@@ -32,6 +36,14 @@ class Monitor:
         self.camera = Camera(cfg.camera)
         self.analyzer = Analyzer(cfg, detector)
         self.incidents = IncidentStore(cfg.state_dir)
+        self.references = ReferenceStore(cfg.state_dir)
+        self.start_check_last: dict | None = None
+        self._start_incident: int | None = None
+        self.growth = GrowthMonitor(cfg.growth)
+        self.growth_last = None
+        self._clog_cond = Persistent(cfg.growth.alert_after_s, clear_s=60.0)
+        self.clog_incident: int | None = None
+        self._start_check_busy = threading.Lock()
         self.moon = Moonraker(cfg.moonraker, on_change=self._printer_changed)
         self.enabled = True                      # master switch in the dashboard
         self.history = collections.deque(maxlen=2400)
@@ -103,13 +115,28 @@ class Monitor:
             else:
                 with self._lock:
                     self.analyzer.reset()
+                    self.growth.reset()
                 log.info("new print detected (%s): decision state reset", status.get("filename"))
+                if self.live.cfg.start_check.enabled:
+                    threading.Thread(target=self.run_start_check, args=("print start",), daemon=True,
+                                     name="start-check").start()
         if new == "printing" or new == "paused":
             self._print_file = status.get("filename")
             self._print_duration = status.get("print_duration") or 0.0
         if new in ended:
             if self.failure_incident:
                 self._close_failure("print ended")
+            if self._start_incident:
+                inc = self.incidents.get(self._start_incident)
+                if inc and inc["status"] == "open":
+                    self.incidents.update(self._start_incident, status="closed", closed_at=time.time())
+                self._start_incident = None
+            if self.clog_incident:
+                inc = self.incidents.get(self.clog_incident)
+                if inc and inc["status"] == "open":
+                    self.incidents.update(self.clog_incident, status="closed", closed_at=time.time())
+                self.clog_incident = None
+            self.growth.reset()
             self._print_file, self._print_duration = None, 0.0
             with self._lock:
                 self.analyzer.reset()
@@ -149,9 +176,12 @@ class Monitor:
             return
         self._last_seq = frame.seq
         td = self._decision_time(t, frame)
+        img = self.camera.averaged(frame)
         with self._lock:
-            res = self.analyzer.step(self.camera.averaged(frame), td)
+            res = self.analyzer.step(img, td)
         self.last, self.last_frame = res, frame
+        if res.quality.usable and self.live.cfg.growth.enabled:
+            self._check_growth(td, img, frame)
         q = res.quality
         self._camera_condition("camera_frozen", td, q.identical, "image identical for "
                                f"{self.live.cfg.pipeline.frozen_after_s:.0f} s", frame)
@@ -185,6 +215,7 @@ class Monitor:
             self._media_origin = origin
             with self._lock:
                 self.analyzer.reset(origin + frame.t_media)
+            self.growth.reset()
         self._last_td = origin + frame.t_media
         return self._last_td
 
@@ -305,6 +336,102 @@ class Monitor:
         notified.append("dashboard")
         self.incidents.update(iid, action="notified", action_detail="notified: " + ", ".join(notified))
 
+    # ---------------------------------------------------------------- nozzle clog / no extrusion
+    def _check_growth(self, td, img, frame):
+        cfg = self.live.cfg
+        st = self.moon.status if self.moon.connected else {}
+        layer = st.get("current_layer")
+        state = self.growth.update(td, img, cfg.pipeline.roi, layer=layer if layer else None,
+                                   progress=st.get("progress"))
+        self.growth_last = state
+        ev = self._clog_cond.update(td, state.stalled)
+        if ev == "open" and self._enabled("no_extrusion"):
+            msg = (f"print area unchanged for {cfg.growth.compare_s / 60 + cfg.growth.alert_after_s / 60:.0f} min "
+                   f"(growth {state.growth:.2f}" + (f", {state.relative:.2f} of normal" if state.relative else "") + ")"
+                   + (f" while {state.layers_advanced:.0f} layers advanced" if state.layers_advanced else ""))
+            iid = self.incidents.open("no_extrusion", "critical", frame.image, [], cfg.pipeline.roi,
+                                      cfg.pipeline.ignore_zones, 0.0, 0.0, 0.0, self._printer_info(), msg,
+                                      cfg.camera.source)
+            self.clog_incident = iid
+            log.warning("incident #%d no extrusion: %s", iid, msg)
+            self._notify(iid, "no_extrusion", 0.0)
+            self._critical(iid)
+            self.incidents.write_report(iid)
+        elif ev == "close" and self.clog_incident:
+            iid, self.clog_incident = self.clog_incident, None
+            inc = self.incidents.get(iid)
+            if inc and inc["status"] == "open":
+                self.incidents.update(iid, status="closed", closed_at=time.time())
+
+    # ---------------------------------------------------------------- start check
+    def _collect_frames(self, n: int, window_s: float) -> list:
+        frames, last = [], 0
+        step = window_s / max(1, n - 1) if n > 1 else 0.0
+        t_end = time.time() + window_s + 5
+        while len(frames) < n and time.time() < t_end and not self._stop.is_set():
+            f = self.camera.buffer.get(newer_than=last, timeout=3)
+            if f is not None:
+                frames.append(f.image)
+                last = f.seq
+                if len(frames) < n:
+                    self._stop.wait(step)
+        return frames
+
+    def save_reference(self) -> dict:
+        """Operator: 'the bed is clear now' - store the empty-bed reference (median of a few frames)."""
+        from .startcheck import median_frame
+        frames = self._collect_frames(5, 4.0)
+        if not frames:
+            raise RuntimeError("no camera frames")
+        img = median_frame(frames)
+        meta = self.references.save(img, self.live.cfg.pipeline.roi)
+        log.info("empty-bed reference saved")
+        return meta
+
+    def run_start_check(self, trigger: str = "manual") -> dict:
+        """Is the bed clear before printing? Blocks (pauses) on leftover spaghetti, and on
+        objects when start_check.objects_action = block; warns otherwise."""
+        cfg = self.live.cfg
+        if not self._start_check_busy.acquire(blocking=False):
+            return {"status": "busy"}
+        try:
+            frames = self._collect_frames(cfg.start_check.frames, cfg.start_check.window_s)
+            if not frames:
+                self.start_check_last = {"status": "error", "reasons": ["no camera frames"], "t": time.time(),
+                                         "trigger": trigger}
+                return self.start_check_last
+            refs, meta = self.references.load()
+            res, img = run_check(frames, refs, self.analyzer.detector, cfg.pipeline, cfg.start_check,
+                                 meta[0]["time"] if meta else None)
+            d = res.to_dict()
+            d.update(trigger=trigger, references=len(refs))
+            os.makedirs(self.references.dir, exist_ok=True)
+            cv2.imwrite(os.path.join(self.references.dir, "last_check.jpg"),
+                        annotate(img, res, cfg.pipeline.roi), [cv2.IMWRITE_JPEG_QUALITY, 88])
+            log.info("start check (%s): %s %s", trigger, res.status, "; ".join(res.reasons))
+            if res.status in ("fail", "warn") and "start_check" in cfg.decision.enabled_categories:
+                iid = self.incidents.open("start_check", "critical" if res.status == "fail" else "warning", img,
+                                          res.spaghetti_boxes, cfg.pipeline.roi, cfg.pipeline.ignore_zones,
+                                          res.spaghetti_p, res.spaghetti_p, 0.0, self._printer_info(),
+                                          "; ".join(res.reasons), cfg.camera.source)
+                ed = self.incidents.evidence_dir(iid)
+                cv2.imwrite(os.path.join(ed, "start_annotated.jpg"), annotate(img, res, cfg.pipeline.roi),
+                            [cv2.IMWRITE_JPEG_QUALITY, 90])
+                d["incident"] = iid
+                self._notify(iid, "start_check", res.spaghetti_p)
+                if res.status == "fail":
+                    self._critical(iid)
+                    self._start_incident = iid        # stays open (Pause / False alarm) until the print ends
+                else:
+                    self.incidents.update(iid, status="closed", closed_at=time.time())
+                self.incidents.write_report(iid)
+            elif res.status == "pass" and cfg.start_check.learn_on_pass:
+                self.references.add(img, cfg.pipeline.roi)
+            self.start_check_last = d
+            return d
+        finally:
+            self._start_check_busy.release()
+
     # ---------------------------------------------------------------- operator actions
     def operator_pause(self, iid: int | None = None) -> tuple[bool, str]:
         if iid is None:
@@ -362,6 +489,13 @@ class Monitor:
             "thresholds": {"warn": d.warn_threshold, "critical": d.warn_threshold * d.critical_factor},
             "open_failure_incident": self.failure_incident,
             "open_camera_incidents": dict(self.cam_incidents),
+            "growth": None if self.growth_last is None else {
+                "growth": None if self.growth_last.growth is None else round(self.growth_last.growth, 3),
+                "relative": None if self.growth_last.relative is None else round(self.growth_last.relative, 3),
+                "stalled": self.growth_last.stalled, "threshold": cfg.growth.growth_threshold,
+                "open_incident": self.clog_incident},
+            "start_check": {"enabled": cfg.start_check.enabled, "objects_action": cfg.start_check.objects_action,
+                            "references": len(self.references._meta()), "last": self.start_check_last},
             "metrics": self.metrics.snapshot(),
         }
 

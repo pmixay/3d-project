@@ -1,0 +1,104 @@
+{
+ "margin": 0.7,
+ "smooth_s": 60.0,
+ "per_view": {
+  "A_close_front": {
+   "threshold": 0.438,
+   "false_alarms": 0,
+   "hours": 1.8,
+   "detected": 9,
+   "clogs": 9,
+   "latency_s": [
+    516.1,
+    472.1,
+    488.6,
+    521.7,
+    432.9,
+    471.8,
+    516.1,
+    445.5,
+    433.7
+   ]
+  },
+  "B_wide_left": {
+   "threshold": 0.438,
+   "false_alarms": 0,
+   "hours": 1.78,
+   "detected": 8,
+   "clogs": 8,
+   "latency_s": [
+    513.2,
+    545.0,
+    517.7,
+    517.8,
+    489.3,
+    511.5,
+    517.0,
+    540.0
+   ]
+  },
+  "C_blue_cabinet": {
+   "threshold": 0.448,
+   "false_alarms": 0,
+   "hours": 1.78,
+   "detected": 8,
+   "clogs": 8,
+   "latency_s": [
+    515.1,
+    498.7,
+    504.2,
+    519.6,
+    542.5,
+    559.0,
+    509.6,
+    526.1
+   ]
+  }
+ },
+ "summary": {
+  "false_alarms": 0,
+  "hours": 5.36,
+  "detected": 25,
+  "clogs": 25,
+  "latency_s": [
+   516.1,
+   472.1,
+   488.6,
+   521.7,
+   432.9,
+   471.8,
+   516.1,
+   445.5,
+   433.7,
+   513.2,
+   545.0,
+   517.7,
+   517.8,
+   489.3,
+   511.5,
+   517.0,
+   540.0,
+   515.1,
+   498.7,
+   504.2,
+   519.6,
+   542.5,
+   559.0,
+   509.6,
+   526.1
+  ],
+  "latency_median_s": 515.1,
+  "deploy_threshold": 0.438,
+  "normal_relative_min": {
+   "test_no_error_print_camera1": 0.681,
+   "test_extrusion_error_print_camera1": 0.753,
+   "test_layershift_error_print_camera1": 0.78,
+   "test_no_error_print_camera2": 0.64,
+   "test_extrusion_error_print_camera3": 0.686,
+   "test_layershift_error_print_camera2": 0.74,
+   "test_no_error_print_camera3": 0.626,
+   "test_extrusion_error_print_camera2": 0.894,
+   "test_layershift_error_print_camera3": 0.783
+  }
+ }
+}

@@ -48,6 +48,22 @@
         <div><span>Max box confidence</span><b class="mono" id="d-conf">—</b></div>
         <div><span>Positive frames (window)</span><b class="mono" id="d-ev">—</b></div>
         <div><span>Frame check</span><b id="d-q">—</b></div>
+        <div><span>Print growth (clog check)</span><b class="mono" id="d-growth" title="relative growth of the print; below the threshold for minutes = nozzle clog / filament out">—</b></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>Start check</h2><a class="muted mono" id="sc-img" target="_blank">—</a></div>
+      <div class="level idle" id="sc-level">—</div>
+      <div class="kv">
+        <div><span>Last check</span><b class="mono" id="sc-time">—</b></div>
+        <div><span>Empty-bed references</span><b class="mono" id="sc-refs">—</b></div>
+        <div><span>Objects on bed</span><b id="sc-objects">—</b></div>
+        <div><span>Leftover spaghetti score</span><b class="mono" id="sc-spag">—</b></div>
+      </div>
+      <div class="muted" id="sc-reasons" style="font-size:12px;margin:6px 0"></div>
+      <div class="row">
+        <button class="btn small" id="sc-ref" title="Take this when the bed is clear and the head is homed">Bed is clear: save reference</button>
+        <button class="btn small" id="sc-run">Run check now</button>
       </div>
     </div>
     <div class="panel">

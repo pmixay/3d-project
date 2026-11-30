@@ -75,6 +75,11 @@ function renderStatus(s) {
   $("d-q").textContent = an ? (an.skipped ? "skipped: " + an.skipped : (an.quality.flags.join(", ") || "ok")) : "—";
   $("det-age").textContent = an ? Math.max(0, Math.round(s.time - an.t)) + " s ago" : "—";
 
+  renderStartCheck(s.start_check);
+  const g = s.growth;
+  $("d-growth").textContent = !g ? "—" : g.relative != null
+    ? `${fmt(g.relative)} of normal${g.stalled ? " · STALLED" : ""} (limit ${fmt(g.threshold)})`
+    : (g.growth != null ? "learning this print…" : "collecting…");
   $("p-state").textContent = !pr.enabled ? "not configured" : pr.connected ? pr.state : "unreachable";
   $("p-file").textContent = pr.filename || "—"; $("p-file").title = pr.filename || "";
   $("p-time").textContent = fmtDur(pr.print_duration);
@@ -94,6 +99,28 @@ function renderStatus(s) {
   const c = met.counters || {};
   $("s-skip").textContent = `${c.skipped_duplicate || 0} / ${c.skipped_blurred || 0} / ${c.skipped_unusable || 0}`;
 }
+
+function renderStartCheck(sc) {
+  if (!sc) return;
+  const last = sc.last, lvl = $("sc-level");
+  $("sc-refs").textContent = String(sc.references);
+  if (!sc.enabled) { lvl.className = "level idle"; lvl.textContent = "DISABLED"; return; }
+  if (!last) { lvl.className = "level idle"; lvl.textContent = "NOT RUN YET"; $("sc-reasons").textContent = sc.references ? "" : "No empty-bed reference yet: clear the bed, home the printer, press 'save reference'."; return; }
+  const map = { pass: ["ok", "PASS"], no_reference_pass: ["ok", "PASS (no reference)"], warn: ["warning", "WARNING"],
+                fail: ["critical", "BLOCKED"], error: ["idle", "ERROR"], busy: ["idle", "RUNNING"] };
+  const [cls, txt] = map[last.status] || ["idle", last.status];
+  lvl.className = "level " + cls; lvl.textContent = txt;
+  $("sc-time").textContent = last.t ? `${tstr(last.t)} · ${last.trigger || ""}` : "—";
+  $("sc-objects").textContent = last.objects ? (last.objects.length ? `${last.objects.length} found` : "none") : "—";
+  $("sc-spag").textContent = last.spaghetti_p != null ? fmt(last.spaghetti_p) : "—";
+  $("sc-reasons").textContent = (last.reasons || []).join("; ");
+  const a = $("sc-img"); a.href = "/start_check/last_check.jpg?t=" + (last.t || 0); a.textContent = "image";
+}
+$("sc-ref").onclick = async () => { if (!confirm("Is the bed clear and the head homed? Save this view as the empty-bed reference.")) return;
+  try { await post("/api/start_check/reference"); alert("Reference saved."); } catch (err) { alert("Failed: " + err.message); } };
+$("sc-run").onclick = async (e) => { e.target.disabled = true; $("sc-level").textContent = "RUNNING…";
+  try { const r = await post("/api/start_check/run"); renderStartCheck({ enabled: true, references: r.references ?? 0, last: r }); }
+  catch (err) { alert("Failed: " + err.message); } finally { e.target.disabled = false; } };
 
 // ---------------------------------------------------------------- chart
 function drawChart() {

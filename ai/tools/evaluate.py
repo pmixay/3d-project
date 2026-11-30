@@ -156,6 +156,7 @@ def load_cache(path):
 
 def simulate(cfg: Config, session_dir: str, rows: list, interval: float, read_images=True,
              engine: str = "hercules", perturbation: str | None = None, detector=None):
+    """rows may carry "boxes_tta" (mirrored-frame detections) for test-time augmentation."""
     an = Analyzer(cfg, detector=detector or CachedDetector())
     if engine == "obico":
         an.tracker = ObicoTracker()
@@ -186,9 +187,17 @@ def simulate(cfg: Config, session_dir: str, rows: list, interval: float, read_im
             det_fn = None                      # perturbed frames need a real network run
         else:
             boxes = [Box(*b) for b in r["boxes"] if b[4] > thr]
+            boxes2 = [Box(*b) for b in r["boxes_tta"] if b[4] > thr] if "boxes_tta" in r else None
 
-            def det_fn(_img, boxes=boxes, r=r):
-                return score_boxes(boxes, r["w"], r["h"], pc, r["ms"])
+            def det_fn(_img, boxes=boxes, boxes2=boxes2, r=r):
+                d = score_boxes(boxes, r["w"], r["h"], pc, r["ms"])
+                if boxes2 is None:
+                    return d
+                # test-time augmentation: average the frame score of original and mirrored frame
+                d2 = score_boxes(boxes2, r["w"], r["h"], pc, r["ms"])
+                d.p, d.max_conf = (d.p + d2.p) / 2, max(d.max_conf, d2.max_conf)
+                d.boxes = d.boxes + d2.boxes
+                return d
         res = an.step(img, r["t"], det_fn)
         a = res.assessment
         trace.append((r["t"], None if a is None else round(a.score, 4), None if res.detection is None
@@ -207,7 +216,7 @@ def onset_time(rows, index):
 
 
 def evaluate(cfg, labels, data_dir, cache_dir, interval, read_images=True, sessions=None,
-             engine="hercules", perturbation=None, detector=None, window=None, rois=None):
+             engine="hercules", perturbation=None, detector=None, window=None, rois=None, tta_cache=None):
     per = {}
     normal_s, fa = 0.0, 0
     default_roi = list(cfg.pipeline.roi)
@@ -215,13 +224,17 @@ def evaluate(cfg, labels, data_dir, cache_dir, interval, read_images=True, sessi
         if sessions and name not in sessions:
             continue
         # per-camera-view region of interest (datasets/labels/rois.json), as drawn in the dashboard
-        cam = name.rsplit("_", 1)[-1]
-        cfg.pipeline.roi = list(rois["by_camera"][cam]) if rois and cam in rois["by_camera"] else default_roi
+        view = rois["sessions"].get(name) if rois else None
+        cfg.pipeline.roi = list(rois["views"][view]) if view else default_roi
         cpath = os.path.join(cache_dir, name + ".jsonl")
         if not os.path.exists(cpath):
             print("missing cache", cpath, file=sys.stderr)
             continue
         rows = load_cache(cpath)
+        if tta_cache:
+            by_file = {r["file"]: r["boxes"] for r in load_cache(os.path.join(tta_cache, name + ".jsonl"))}
+            for r in rows:
+                r["boxes_tta"] = by_file[r["file"]]
         if window is not None:
             # robustness runs: only the frames from `window[0]` s before the onset (or the
             # same span from the start of a normal print) up to `window[1]` s after it
@@ -338,6 +351,7 @@ def main():
                     help="evaluate only this span around the onset (for --perturb runs)")
     ap.add_argument("--sessions", nargs="*", help="only these session names")
     ap.add_argument("--rois", help="per-camera ROI file, e.g. datasets/labels/rois.json")
+    ap.add_argument("--tta-cache", help="cache of mirrored-frame detections (score_sessions.py --flip)")
     ap.add_argument("--out", help="write JSON results here")
     a = ap.parse_args()
     labels = json.load(open(a.labels))
@@ -358,7 +372,8 @@ def main():
         det = Detector(cfg.detector)
     for iv in a.intervals:
         r = evaluate(copy.deepcopy(cfg), labels, a.data, a.cache, iv, not a.no_images, a.sessions,
-                     a.engine, a.perturb, det, a.window, json.load(open(a.rois)) if a.rois else None)
+                     a.engine, a.perturb, det, a.window, json.load(open(a.rois)) if a.rois else None,
+                     a.tta_cache)
         results["runs"].append(r)
         s = r["summary"]
         print(f"interval {iv:>5.1f}s  detected {s['detected']}/{s['target_sessions']}  "

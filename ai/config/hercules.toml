@@ -46,6 +46,21 @@ evidence_window_s = 120.0
 warmup_s = 60.0
 clear_hold_s = 120.0
 
+[start_check]
+# Before every print: is the bed clear? Save the empty-bed reference once in the dashboard
+# ("Bed is clear: save reference", head homed). Leftover spaghetti always blocks (pauses);
+# other objects warn until objects_action = "block" (after a few clean starts on your printer).
+enabled = true
+spaghetti_p = 1.5            # clear beds scored <= 0.63, leftover nests 4.7-7.7 (EVALUATION section 10)
+objects_action = "warn"      # warn | block
+min_object_frac = 0.004      # smallest object as a share of the ROI
+
+[growth]
+# Nozzle clog / filament out: the head moves but the print stops growing (EVALUATION section 11).
+enabled = true
+growth_threshold = 0.44      # relative growth; normal printing stays above 0.63, clogs drop to ~0.05
+alert_after_s = 180.0
+
 [actions]
 pause_policy = "auto"        # auto (pause, verified) | confirm (dashboard button) | notify (alert only)
 pause_on_camera_loss = false

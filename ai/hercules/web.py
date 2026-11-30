@@ -129,8 +129,7 @@ def create_app(mon: Monitor) -> Flask:
         return jsonify({"values": {s: {k: getattr(getattr(cfg, s), k) for k in keys}
                                    for s, keys in RUNTIME_EDITABLE.items()},
                         "editable": {s: sorted(k) for s, k in RUNTIME_EDITABLE.items()},
-                        "categories": ["failure", "camera_offline", "camera_frozen",
-                                       "camera_obstructed", "bad_lighting"]})
+                        "categories": list(live.cfg.decision.__class__().enabled_categories)})
 
     @app.post("/api/settings")
     @guarded
@@ -144,6 +143,30 @@ def create_app(mon: Monitor) -> Flask:
         if dc.asdict(live.cfg.camera) != old_cam:
             mon.restart_camera()
         return get_settings()
+
+    @app.get("/api/start_check")
+    def start_check():
+        return jsonify(mon.status()["start_check"])
+
+    @app.post("/api/start_check/reference")
+    @guarded
+    def start_check_reference():
+        try:
+            return jsonify({"ok": True, "reference": mon.save_reference()})
+        except RuntimeError as e:
+            return jsonify({"ok": False, "error": str(e)}), 409
+
+    @app.post("/api/start_check/run")
+    @guarded
+    def start_check_run():
+        return jsonify(mon.run_start_check("manual"))
+
+    @app.get("/start_check/<name>")
+    def start_check_file(name):
+        if not re.fullmatch(r"(last_check|ref_\d+)\.jpg", name):
+            abort(404)
+        return send_from_directory(os.path.abspath(mon.references.dir), name,
+                                   max_age=0)
 
     @app.get("/api/commands")
     def commands():

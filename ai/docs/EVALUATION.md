@@ -255,3 +255,72 @@ Raw data: [`results/eval_int8.json`](results/eval_int8.json), [`results/benchmar
 | Incidents (false alarms) | — | 0 |
 
 No memory, thread or file-descriptor growth was observed. A multi-day run on the real inference PC is still to be done (§ 8).
+
+## 10. Start check: is the bed clear before printing?
+
+**Method** (`hercules/startcheck.py`). At the start of every new print (Moonraker `printing`, while START_PRINT heats with the head parked), 5 frames over 12 s are combined into a per-pixel median, which removes anything that moves (a hand, the head while homing). Two tests run inside the ROI:
+
+1. **Leftover spaghetti:** the failure network on that still image. **Blocks the print** (pause under the normal pause policy).
+2. **Objects:** difference to the saved empty-bed reference(s), with phase-correlation alignment, a lighting match and a Lab colour difference, keeping regions larger than 0.4 % of the ROI. An object must differ from *every* reference: up to 5 are kept, and passing checks add theirs, which covers lighting changes. **Warns** by default (`objects_action = "warn"`); set it to `block` once a few clean starts on our printer have shown no false findings.
+
+If Klipper is still heating inside START_PRINT, the pause takes effect when heating ends, before the first move.
+
+**Data and results** ([`results/eval_startcheck.json`](results/eval_startcheck.json); the recordings contain 3 physical camera views × 3 prints):
+
+| Test | Result |
+| :--- | :--- |
+| **Leftover spaghetti** (end of each spaghetti print, any reference) | **9/9 blocked**: network score 4.7–7.7 |
+| Clear bed, spaghetti test | **0/18 falsely blocked**: clear beds scored ≤ 0.63 (red parts of the head), so the threshold is 1.5 |
+| **Leftover finished part** (end of each normal / layer-shift print) | **18/18 warned** (objects found) |
+| Unchanged clear scene + 10 % darker, 2 px camera shift, JPEG re-compression | **9/9 without false object findings** |
+| Forgotten object pasted onto the unchanged scene, 1 / 2 / 5 % of the ROI (≥ ~2 cm on a 22 cm bed), grey / white / red / blue | **108/108 found** |
+| … 0.2–0.5 % of the ROI | 2/90 found (below `min_object_frac`) |
+| … **black** object on the black bed, 1 / 2 / 5 % | 0/9, 3/9, 4/9 found: low contrast is the limit |
+| Clear bed, but from a *different* print start | 13/18 (1 reference) and 4/9 (2 references) **false object warnings** |
+
+**Reading.** The spaghetti test is validated and blocks. The object test reliably finds anything ≥ ~2 cm that contrasts with the bed, and stays quiet when the scene is unchanged. The false warnings in the last row come from this dataset, not from the method: its recordings start mid-first-layer with the head moving, and the printer is a bed-slinger whose bed moves. The Hercules has a parked head and a bed fixed in XY at print start, but that has to be **confirmed on our printer**. Hence the default of "warn" for objects. After 3–5 clean starts without object warnings, set `objects_action = "block"`.
+
+**Limits:**
+- Dark objects on a dark bed, and objects smaller than ~2 cm, are missed.
+- The reference must be saved with the head in the same parked position the START_PRINT macro uses (draw an ignore zone over the head if it varies).
+- A changed camera position needs a new reference.
+
+## 11. Nozzle clog / filament out: "the print stops growing"
+
+**Method** (`hercules/growth.py`). A clogged nozzle or an empty spool has a clear visual signature: the head keeps moving, but nothing new appears.
+
+1. Every ~5 s, keep a small greyscale copy of the ROI.
+2. **Static scene** = per-pixel median of the last 2 min. The moving head disappears from it.
+3. **Growth** = how much the static scene changed in the last 5 min (brightness-matched).
+4. **Relative growth** = growth ÷ this print's own typical growth earlier (median, samples older than 5 min). This makes it independent of how big the print looks in the camera view. Samples that were themselves "stalled" never enter that baseline, so a clog cannot teach the detector that "no growth" is normal.
+5. A 60 s rolling median of the relative value (traces of the head make single samples jumpy), then the threshold, then 3 min of persistence.
+6. With Moonraker: the alarm also needs the printer to have advanced ≥ 2 layers (or 0.5 % progress) in the same 5 min. A pause, a slow single layer or the end of a print therefore cannot look like a clog. The evaluation below runs **without** this check, the harder case.
+
+**Data.** No public recording of a real clog exists, so clogs were **simulated** on the 9 real prints. From time T (10, 20 and 28 min into each print), the recording continues by playing the 60 s before T back and forth: the head keeps moving exactly as it did, but the print stops growing. That gives 25 simulated clogs. Normal printing is the same 5.38 h as in § 2.
+
+**Threshold by leave-one-view-out**: for each camera view, the threshold is 0.7 × the lowest relative growth seen during normal printing in the other two views.
+
+| Variant | False alarms in 5.38 h | Clogs detected | Detection time after the clog |
+| :--- | ---: | :---: | :--- |
+| absolute growth (first attempt) | 0 | 5/25 | 8–10 min |
+| relative growth | 0 | 17/25 | 7–9 min |
+| relative, baseline frozen during stalls | 0 | 17/25 | 7–9 min |
+| **relative + 60 s smoothing** (shipped) | **0** | **25/25** | **7.2–9.5 min, median 8.6** |
+
+The shipped code was then run end to end with its deployed threshold, 0.44 = 0.7 × the lowest smoothed normal value over all views ([`results/eval_growth_deployed.json`](results/eval_growth_deployed.json)): **25/25 detected, 0 false alarms, median 8.6 min.** During normal printing relative growth never fell below 0.52 (raw) / 0.63 (smoothed). After a simulated clog it settles at 0.00–0.09.
+
+**Reading.** About 8–9 minutes is slow compared with spaghetti, but a clogged nozzle wastes time, not filament, and the time is the price of not alarming on slow layers.
+
+**Limits:**
+- The clogs are simulated by looping real footage. A real clog may also leave a thin under-extruded layer or a dangling strand.
+- **Partial clogs (under-extrusion) are not detected**: the print still grows.
+- A clog in the first ~10 min of a print is not caught until the detector has learned that print's normal growth (`min_history_s` = 600 s).
+- A camera view where the print is tiny gives little growth signal.
+
+## 12. Nozzle clumping / blob around the nozzle
+
+**Not validated.** No public dataset with labelled nozzle blobs was found. The closest, LayerWatch (Hugging Face `MLBenyamin/layerwatch-3d-print-defects`), has a "clogged nozzle" class but is gated and licensed CC-BY-NC. What covers blobs today:
+- The failure network reacts to filament mess wherever it is visible, including at the nozzle. This is untested for blobs specifically.
+- A blob that stops extrusion makes the print stop growing (§ 11).
+
+To validate: request LayerWatch access, or record a blob on our printer (`python -m hercules record`) and add it to `datasets/labels/`.

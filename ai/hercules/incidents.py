@@ -18,6 +18,8 @@ CATEGORY_LABELS = {
     "camera_frozen": "Camera image frozen",
     "camera_obstructed": "Camera view obstructed",
     "bad_lighting": "Image quality poor (too dark / overexposed / noisy)",
+    "start_check": "Start check: bed not clear (leftover part, object or spaghetti)",
+    "no_extrusion": "Print not growing (nozzle clog / filament out)",
 }
 
 SCHEMA = """
