@@ -33,6 +33,25 @@ Why not plug the camera into the BTT Pi: it has **no CSI connector**. Its listed
    - Cheap clones are sometimes not auto-detected. Edit `/boot/firmware/config.txt` (Bullseye: `/boot/config.txt`), set `camera_auto_detect=0`, add `dtoverlay=ov5647` (or `imx219`, …), then reboot.
 4. Take a test picture: `rpicam-jpeg -o test.jpg`, then copy it to the laptop and look at focus and framing. M12 lenses are focused by turning the lens; fix it with a drop of glue once sharp at the bed distance.
 
+## 2b. Using the Creality Nebula Camera (USB) instead
+
+The team also has a **Creality Nebula Camera, model NC01** (USB, 5 V / 0.5 A, 1080p, IR night vision). It plugs into any USB port of the Raspberry Pi: no ribbon cable, no `rpicam` tools. With `camera.source = "auto"` (the default) Hercules uses it automatically when it is plugged in, and the ribbon camera otherwise. It is **not yet confirmed** to work as a standard Linux webcam (public reports conflict), so check once:
+
+```bash
+v4l2-ctl --list-devices                      # sudo apt install v4l-utils; Nebula should appear with a /dev/videoN
+v4l2-ctl -d /dev/video0 --list-formats-ext   # use the device listed above; look for MJPG at 1280x720 / 1920x1080
+.venv/bin/python -m hercules check-camera --source auto --seconds 10 --save nebula.jpg
+```
+
+| Result | Meaning / what to do |
+| :--- | :--- |
+| `check-camera` prints `'state': 'online'`, frames > 0, and `nebula.jpg` looks right | **Compatible.** Nothing to change. |
+| Only `YUYV` formats listed, or very low fps at 1280×720 | Works without MJPEG: set `[camera] fourcc = ""`, `width = 640`, `height = 480`. Enough for detection (§ EVALUATION 5c: ≥ 640 px). |
+| No `/dev/video*` for the Nebula | Not a standard webcam on this host. Use the ribbon camera (`source = "csi"`) or a Logitech C270. |
+| Picture pink or grey in daylight | IR night-vision mode. Light the bed with the LED strip; recheck the start-check reference after changing the light. |
+
+Mount it so the bed fills most of the picture, then draw the ROI around the bed (§ 3). The camera draws 0.5 A; a Raspberry Pi 3/4 shares 1.2 A across its USB ports, so avoid other power-hungry USB devices on the same Pi.
+
 ## 3. Install
 
 ```bash

@@ -11,7 +11,7 @@ log_level = "INFO"
 # "http://<btt-pi>/webcam/?action=stream"   Crowsnest/ustreamer MJPEG stream from the BTT Pi
 # "http://<btt-pi>/webcam/?action=snapshot" single JPEG, polled (lowest bandwidth)
 # "data/zenodo_fffqc/test_extrusion_error_print_camera1"  recorded session (offline test)
-source = "0"
+source = "auto"              # first USB webcam (Creality Nebula, C270 ...), else a Pi CSI camera
 width = 1280
 height = 720
 fps = 15

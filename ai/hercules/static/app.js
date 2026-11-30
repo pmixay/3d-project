@@ -53,7 +53,7 @@ function renderStatus(s) {
   $("pill-model").title = `${s.detector.model} · ${s.detector.backend} · ${s.detector.providers.join(", ")}` +
     (s.detector.fallback_used ? " · configured model missing: run tools/build_int8.sh (docs/RASPBERRY_PI.md)" : "");
 
-  $("feed-meta").textContent = `${cam.kind} · ${cam.resolution.join("×")} · ${fmt(cam.fps, 1)} fps` + (an && an.frame_label ? " · " + an.frame_label : "");
+  $("feed-meta").textContent = `${cam.source === "auto" ? "auto → " + (cam.source_in_use || "?") : cam.kind} · ${cam.resolution.join("×")} · ${fmt(cam.fps, 1)} fps` + (an && an.frame_label ? " · " + an.frame_label : "");
   $("feed-off").classList.toggle("hidden", cam.state === "online" || cam.state === "ended" || cam.frames > 0);
 
   const a = an && an.assessment;

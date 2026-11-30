@@ -99,12 +99,14 @@ class Camera:
         self._lock = threading.Lock()
         self._recent: collections.deque = collections.deque(maxlen=max(1, cfg.average_frames))
         self._proc: subprocess.Popen | None = None
+        self.source_in_use = cfg.source       # what "auto" resolved to
 
     # ---- lifecycle -------------------------------------------------------
     def start(self) -> None:
         with self._lock:
             self._stop.clear()
             self.kind = source_kind(self.cfg.source)
+            self.source_in_use = self.cfg.source
             self.state = "connecting"
             self._thread = threading.Thread(target=self._run, name="camera", daemon=True)
             self._thread.start()
@@ -154,7 +156,7 @@ class Camera:
         if state == "online" and age is not None and age > self.cfg.stale_after_s:
             state = "stalled"
         return {
-            "state": state, "kind": self.kind, "source": self.cfg.source,
+            "state": state, "kind": self.kind, "source": self.cfg.source, "source_in_use": self.source_in_use,
             "error": self.error, "resolution": list(self.resolution),
             "fps": round(self.fps, 2), "frames": self.frames,
             "dropped": self.buffer.dropped, "reconnects": self.reconnects,
@@ -188,6 +190,10 @@ class Camera:
         backoff = 1.0
         while not self._stop.is_set():
             try:
+                if source_kind(self.cfg.source) == "auto":   # re-resolve on every (re)connect
+                    self.source_in_use = resolve_source(self.cfg.source)
+                    self.kind = source_kind(self.source_in_use)
+                    log.info("camera.source auto -> %s", self.source_in_use)
                 runner = {"usb": self._run_usb, "mjpeg": self._run_http, "http": self._run_http,
                           "video": self._run_video, "dir": self._run_dir, "csi": self._run_csi}[self.kind]
                 finished = runner()
@@ -206,7 +212,7 @@ class Camera:
             backoff = min(backoff * 2, self.cfg.reconnect_max_s)
 
     def _run_usb(self) -> bool:
-        src = self.cfg.source
+        src = self.source_in_use
         dev = int(src) if src.isdigit() else src
         cap = cv2.VideoCapture(dev, cv2.CAP_V4L2) if os.name == "posix" else cv2.VideoCapture(dev)
         try:
@@ -392,8 +398,45 @@ def csi_command(cfg: CameraCfg) -> list[str]:
             "--width", str(w), "--height", str(h), "--framerate", str(fps), "--flush", "-o", "-"]
 
 
+def find_uvc_cameras(sys_root: str = "/sys/class/video4linux") -> list[str]:
+    """USB (UVC) cameras, e.g. the Creality Nebula: /dev/videoN nodes whose driver is uvcvideo.
+
+    Only node index 0 of each device is a picture stream (index 1 is UVC metadata).
+    A Raspberry Pi also lists ISP / codec / CSI nodes here; their driver is not uvcvideo."""
+    found = []
+    if not os.path.isdir(sys_root):
+        return found
+    names = [n for n in os.listdir(sys_root) if n.startswith("video") and n[5:].isdigit()]
+    for n in sorted(names, key=lambda x: int(x[5:])):
+        d = os.path.join(sys_root, n)
+        driver = os.path.basename(os.path.realpath(os.path.join(d, "device", "driver")))
+        try:
+            with open(os.path.join(d, "index")) as f:
+                index = int(f.read().strip() or 0)
+        except (OSError, ValueError):
+            index = 0
+        if driver == "uvcvideo" and index == 0:
+            found.append("/dev/" + n)
+    return found
+
+
+def resolve_source(src: str, sys_root: str = "/sys/class/video4linux") -> str:
+    """'auto' -> the first USB webcam, else the Raspberry Pi CSI camera; others unchanged."""
+    if src.strip() != "auto":
+        return src
+    uvc = find_uvc_cameras(sys_root)
+    if uvc:
+        return uvc[0]
+    if any(shutil.which(t) for t in CSI_TOOLS):
+        return "csi"
+    raise IOError("camera.source = auto: no USB webcam found (check the cable, 'v4l2-ctl --list-devices') "
+                  "and no Raspberry Pi CSI camera tools installed")
+
+
 def source_kind(src: str) -> str:
     s = src.strip()
+    if s == "auto":
+        return "auto"
     if s == "csi" or s.startswith("csi:"):
         return "csi"
     if s.isdigit() or s.startswith("/dev/video"):

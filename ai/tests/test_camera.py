@@ -203,3 +203,51 @@ def test_frame_averaging_reduces_noise():
     avg = np.abs(cam.averaged(f).astype(np.float32) - base).mean()
     assert avg < 0.65 * single                     # ~1/sqrt(4) of the noise
     assert cam.averaged(Frame(f.image, 1, 0.0, 5.0)) is f.image   # replays are not averaged
+
+
+# ---------------------------------------------------------------- camera.source = auto (USB webcam, else CSI)
+def _fake_sysfs(root, nodes):
+    import os
+    drivers = root / "drivers"
+    for name, driver, index in nodes:
+        d = root / "video4linux" / name / "device"
+        d.mkdir(parents=True)
+        (drivers / driver).mkdir(parents=True, exist_ok=True)
+        os.symlink(drivers / driver, d / "driver")
+        (root / "video4linux" / name / "index").write_text(f"{index}\n")
+    return str(root / "video4linux")
+
+
+def test_auto_prefers_usb_webcam_over_pi_internal_nodes(tmp_path, monkeypatch):
+    from hercules.camera import find_uvc_cameras, resolve_source
+    sysfs = _fake_sysfs(tmp_path, [
+        ("video10", "bcm2835-codec", 0), ("video13", "bcm2835-isp", 0),     # Raspberry Pi internals
+        ("video0", "unicam", 0),                                              # CSI receiver
+        ("video2", "uvcvideo", 0), ("video3", "uvcvideo", 1)])               # Nebula: picture + metadata
+    assert find_uvc_cameras(sysfs) == ["/dev/video2"]
+    assert resolve_source("auto", sysfs) == "/dev/video2"
+    assert resolve_source("/dev/video5", sysfs) == "/dev/video5"            # explicit sources untouched
+
+
+def test_auto_falls_back_to_csi_then_errors(tmp_path, monkeypatch):
+    import pytest
+    from hercules.camera import resolve_source
+    sysfs = _fake_sysfs(tmp_path, [("video0", "unicam", 0)])
+    monkeypatch.setattr("shutil.which", lambda t: "/usr/bin/rpicam-vid" if t == "rpicam-vid" else None)
+    assert resolve_source("auto", sysfs) == "csi"
+    monkeypatch.setattr("shutil.which", lambda t: None)
+    with pytest.raises(IOError, match="no USB webcam"):
+        resolve_source("auto", sysfs)
+
+
+def test_auto_source_runs_the_resolved_camera(tmp_path, monkeypatch):
+    _fake_tool(tmp_path, monkeypatch)                                         # fake rpicam-vid on PATH
+    monkeypatch.setattr("hercules.camera.find_uvc_cameras", lambda *a, **k: [])
+    cam = Camera(CameraCfg(source="auto", width=320, height=240, fps=5))
+    cam.start()
+    try:
+        assert wait(lambda: cam.frames >= 3)
+        st = cam.status()
+        assert st["source"] == "auto" and st["source_in_use"] == "csi" and st["kind"] == "csi"
+    finally:
+        cam.stop()

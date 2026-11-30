@@ -28,7 +28,7 @@ from typing import Any
 class CameraCfg:
     # "0" or "/dev/video0" -> USB (V4L2); "http(s)://..." -> MJPEG stream or JPEG
     # snapshot URL (auto-detected); a video file or a directory of JPEGs -> replay.
-    source: str = "0"
+    source: str = "auto"          # first USB webcam, else Raspberry Pi CSI camera (camera.resolve_source)
     width: int = 1280
     height: int = 720
     fps: int = 15

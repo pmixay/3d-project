@@ -43,7 +43,9 @@ The team's camera is a small CSI board camera with an M12 lens and a flat ribbon
 - **Sensor:** most cheap M12 modules use the OV5647 (Camera v1, 5 MP), which libcamera supports. Confirm with `rpicam-hello --list-cameras`. Setup and troubleshooting: [RASPBERRY_PI.md](RASPBERRY_PI.md).
 - **Image quality:** these modules are noisy in dim light. The temporal averaging option and its measured effect are in EVALUATION § 5c.
 
-## 4. Camera: Creality Nebula Camera — compatibility is **unverified**
+## 4. Camera: Creality Nebula Camera (model NC01, in hand) — Linux compatibility still **to be tested**
+
+*Update Nov 30:* the team now has the camera (box: model NC01, input 5 V 0.5 A). Hercules picks it up automatically with `camera.source = "auto"` (first USB/UVC camera). The 5-minute test is in [RASPBERRY_PI.md § 2b](RASPBERRY_PI.md#2b-using-the-creality-nebula-camera-usb-instead).
 
 Public reports conflict. The camera connects over USB-A and is marketed for Creality's Sonic Pad, Nebula Pad and K-series ([Creality store](https://store.creality.com/products/creality-nebula-camera)). Users report it enumerating as a camera, but one OctoPrint user found its advertised MJPEG mode did not work on a Raspberry Pi ([OctoPrint forum](https://community.octoprint.org/t/creality-camera-with-rasberry-pi-4/37775)). The documented Klipper route ([SimplyPrint](https://simplyprint.io/setup-guide/methods/nebula-smart-kit)) relies on Creality's own rooted firmware. We found no confirmation for a generic Linux host.
 

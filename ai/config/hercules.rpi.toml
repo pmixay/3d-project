@@ -9,8 +9,8 @@ state_dir = "state"
 log_level = "INFO"
 
 [camera]
-source = "csi"               # CSI camera 0 via rpicam-vid; "csi:1" for a second port (Pi 5 / CM),
-                             # "/dev/video0" for a USB webcam
+source = "auto"              # USB webcam (e.g. Creality Nebula) if plugged in, else the CSI ribbon camera;
+                             # or force one: "/dev/video0", "csi", "csi:1"
 width = 1280
 height = 720
 fps = 5                      # analysis needs a frame every few seconds; fewer frames = less CPU
