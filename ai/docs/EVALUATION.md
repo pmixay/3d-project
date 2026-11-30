@@ -324,3 +324,37 @@ The shipped code was then run end to end with its deployed threshold, 0.44 = 0.7
 - A blob that stops extrusion makes the print stop growing (§ 11).
 
 To validate: request LayerWatch access, or record a blob on our printer (`python -m hercules record`) and add it to `datasets/labels/`.
+
+## 13. Improving the detector: what was tried, what helped
+
+Every idea below was measured on the 9 recorded prints. A change was adopted only if it helped without adding false alarms.
+
+| Idea | Result | Adopted |
+| :--- | :--- | :--- |
+| **Crop to the bed ROI** (§ 5c) | latency on a distant view 193 → 98 s; removes background false alarms under noise | **yes, default** |
+| **Relative-growth clog detector** (§ 11) | new failure class: 25/25 simulated clogs, 0 false alarms | **yes** |
+| **Start check** (§ 10) | new: leftover spaghetti 9/9 blocked, 0 false blocks | **yes** |
+| **Test-time augmentation**: average the scores of the frame and its mirror image | see table below | **option** (`detector.tta_flip`), on in the Pi preset (see below) |
+| **Decision tuning by leave-one-camera-view-out** (τ 15–90 s × warning 0.25–0.55 × gate 1–3) | settings chosen on two views raised **1 false alarm** on the held-out third view (view A), and were 10–35 s faster on the other two. Requiring a safety margin on the training views gave the same choice | **no**: defaults kept |
+| INT8 model (§ 7) | 2.25× faster, 165 MB less RAM, same detections, 12–48 s later warnings | **Pi only** |
+| Fine-tuning the network | not attempted. The recordings have no bounding-box labels, only 3 failing prints from one printer and one filament, and an independent study found no gain worth shipping (RESEARCH § 2) | no |
+
+**Test-time augmentation (FP32)** — [`results/eval_tta.json`](results/eval_tta.json):
+
+| Per frame (17 326 frames, 3 306 after an onset) | Baseline | Mirror-averaged |
+| :--- | :---: | :---: |
+| False-positive rate at p ≥ 0.38 | 0.73 % | **0.01 %** |
+| Recall at p ≥ 0.38 | 0.946 | 0.948 |
+| AUROC | 0.972 | 0.978 |
+| Recall at 0.1 % false-positive rate | 0.944 | 0.954 |
+
+| Per print | Interval 3 s | Interval 12 s |
+| :--- | :--- | :--- |
+| Baseline | 3/3, 0 FA, 64 / 114 / 179 s | 3/3, 0 FA, 60 / 111 / 174 s |
+| Mirror-averaged | 3/3, 0 FA, 57 / 114 / 174 s | identical to baseline |
+
+On these recordings the temporal engine already absorbed the stray frames, so detection per print barely changes. The value of TTA is the **70× lower rate of false-positive frames**: a large safety margin for a new camera or a busier scene. Its cost is a second network run per analysis.
+
+INT8_TTA_SECTION
+
+**Why defaults were not re-tuned.** The camera views differ too much: a quiet view lets almost any setting pass without a false alarm, and a busy one does not. Settings chosen on two views failed on the third. The original settings (Obico's published thresholds, our 60 s window and evidence gate) are the only ones that had no false alarm on every view. Re-tune only with recordings from *our* camera, using `tools/tune_decision.py`.

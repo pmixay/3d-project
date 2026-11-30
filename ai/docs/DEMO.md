@@ -27,6 +27,12 @@ Check that `state-demo/` gets created and that the dashboard opens at `http://lo
 | 6 | **Verified pause** | With policy `auto`, the system has already sent `POST /printer/print/pause`. The incident action reads **paused — pause verified (print_stats.state == paused)**, and the printer card shows `paused`. Open `http://127.0.0.1:7125/mock/log`: exactly one `pause`, one `M117` message, and **no** resume. Monitoring has suspended itself because the printer is paused. *Variant:* run with `confirm` instead of `auto` and press **Pause print** in the banner yourself. |
 | 7 | **Measured performance** | Show the system card live, then `docs/EVALUATION.md`: detection rate, false alarms per printing hour, latency, and the inference-interval and hardware tables. Point out what is **not** detected (layer shift) and why we say so. |
 
+### Start check: the bed is not clear (1 minute)
+`./tools/demo_startcheck.sh`. The previous print failed and left a spaghetti nest on the bed (real footage); the empty-bed reference comes from the same camera's clean start. Twelve seconds after launch a new print starts on the simulated printer. About 13 s later the *Start check* card shows **BLOCKED**, with the reasons "6 objects on the bed" and "spaghetti already on the bed (score 4.6)". The print is paused and the pause verified. Talking point: most wasted plates start before the first layer.
+
+### Nozzle clog (talking point, simulated data)
+A clog is invisible in one frame: the head moves normally. Show EVALUATION § 11: the static scene (the median removes the head) stops changing. In 25 simulated clogs on real footage, all 25 were detected in ~8.6 min, with no false alarm in 5.4 h of normal printing.
+
 ### Optional: a false alarm and recovery
 Run `./tools/demo.sh data/zenodo_fffqc/test_extrusion_error_print_camera2 10 confirm`. When the warning appears, press **False alarm**. The incident is marked *dismissed*, the engine resets and stays quiet for 10 minutes. Explain that this is how an operator handles a wrong alert without disabling the monitor.
 

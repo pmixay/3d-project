@@ -61,6 +61,10 @@ Other candidates we checked: PrintGuard (GPL-2.0, ShuffleNet prototypes) detecte
 
 **Measure image noise, do not denoise.** Synthetic sensor noise (σ = 18, a cheap camera in dim light) raised the network's score on normal prints from ≤ 0.23 to 0.56–0.70 and caused false alarms (EVALUATION § 5b). Light denoising (Gaussian/median 5×5) made it *worse*: the network reacts to smoothed texture. So the validator estimates the noise level (Immerkær's estimator: clean frames σ ≤ 2.9, noisy ≥ 5.8 on the evaluation data) and raises an image-quality incident ("improve lighting"), instead of silently degrading the image.
 
+**Start check before every print.** Most "print failures" that waste a whole plate start before the first layer: a finished part still on the bed, a tool left behind, a spaghetti nest from the last failed print. At the start of every print the monitor compares a median image of the bed with saved empty-bed references, and runs the network on it. Leftover spaghetti blocks the print. Other objects warn until validated on our printer (EVALUATION § 10).
+
+**Nozzle clog = the print stops growing.** A clog is invisible in a single frame: the head moves normally. Over minutes, though, the *static* scene (the per-pixel median, which removes the head) stops changing. Growth is measured relative to the same print's earlier growth, which makes it independent of the camera view. The baseline is frozen while stalled, and Moonraker's layer counter rules out pauses and slow layers (EVALUATION § 11).
+
 **Camera health is a first-class failure.** A blind monitor is worse than none, because people trust it. Offline, stalled, frozen (bit-identical frames), obstructed and unusable lighting each open their own incident after a persistence time.
 
 **Printer integration through documented endpoints only.** Moonraker is polled (`/printer/objects/query`) instead of using a websocket subscription. Polling is stateless and survives Moonraker and Klipper restarts without resubscribe logic, and the print state changes on a scale of seconds. A pause is sent with `/printer/print/pause` and **verified** by reading `print_stats.state == "paused"`. The client has no resume, cancel, temperature or motion method at all. If Moonraker is unreachable, monitoring continues and alerts still appear in the dashboard; only the pause is impossible, and the dashboard says so.
@@ -82,6 +86,9 @@ Other candidates we checked: PrintGuard (GPL-2.0, ShuffleNet prototypes) detecte
 | Camera acquisition, reconnect, MJPEG parser, replay with media clock | **Hercules team** | |
 | Frame validation (adaptive blur, frozen, obstruction, lighting) | **Hercules team** | |
 | Time-normalised decision engine, evidence gate, frozen baseline, hysteresis, dismissal | **Hercules team** (inspired by Obico's EWM idea) | |
+| Start check: empty-bed references, alignment, lighting match, object difference, leftover-spaghetti block | **Hercules team** | |
+| Nozzle-clog detector: static-scene median, relative growth with frozen baseline, Moonraker layer gate | **Hercules team** | |
+| Test-time augmentation option, cross-validated tuning study | **Hercules team** | |
 | Incident system, evidence, HTML/JSON reports | **Hercules team** | |
 | Moonraker client with verified pause, mock Moonraker server | **Hercules team** | |
 | Dashboard (UI, ROI editor, settings, live overlay) | **Hercules team** | |
