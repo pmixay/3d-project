@@ -1,0 +1,19 @@
+{
+  "note": "Region of interest per physical camera view, drawn as an operator would in the dashboard: the bed and the space where the print grows, excluding unrelated background (lab, other printer, cabinets). The dataset's camera folder names do NOT map to the same physical camera across print types, so sessions are assigned to views by inspection (first/last frames). ROIs were drawn from one frame per view (extrusion_error prints, frame 1700). Caveat: the view-A rectangle was drawn after seeing that noise-induced detections were in its top-left background.",
+  "views": {
+    "A_close_front": [0.28, 0.15, 1.0, 1.0],
+    "B_wide_left": [0.15, 0.25, 1.0, 1.0],
+    "C_blue_cabinet": [0.0, 0.3, 1.0, 1.0]
+  },
+  "sessions": {
+    "test_no_error_print_camera1": "A_close_front",
+    "test_extrusion_error_print_camera1": "A_close_front",
+    "test_layershift_error_print_camera1": "A_close_front",
+    "test_no_error_print_camera2": "B_wide_left",
+    "test_extrusion_error_print_camera3": "B_wide_left",
+    "test_layershift_error_print_camera2": "B_wide_left",
+    "test_no_error_print_camera3": "C_blue_cabinet",
+    "test_extrusion_error_print_camera2": "C_blue_cabinet",
+    "test_layershift_error_print_camera3": "C_blue_cabinet"
+  }
+}
