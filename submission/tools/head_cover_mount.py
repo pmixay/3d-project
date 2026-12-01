@@ -13,8 +13,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "head", "v3"))
+import back_panel          # noqa: E402
 import cover               # noqa: E402
 import cover_points as CP  # noqa: E402
+import marks               # noqa: E402
 
 src, out = sys.argv[1:3]
 view = json.load(open(os.path.join(HERE, "head_views.json")))["hefest_head_cover_mount"]
@@ -31,9 +33,10 @@ def px(p):
     return img.width / 2 + v @ right * k, img.height / 2 - v @ up * k
 
 
-EX, ES = -55.0, 14.0                       # as in head_glb.py --exploded
+EX, ES, EI, EP = -55.0, 14.0, -10.0, 30.0  # as in head_glb.py --exploded
 sx, sy = CP.SIDE_XY
 tx, tz = CP.TOP_XZ
+px_, pz = CP.PANEL_TOP_XZ
 # (number, point on the model, where the label goes relative to it in mm on the page: right, up)
 marks = [
     ("1", (sx, sy, CP.SIDE_Z[0]), (-20, -16)),                       # insert in the mount block
@@ -41,6 +44,10 @@ marks = [
     ("3", (sx + EX, sy, cover.Z0 - ES - 1), (-14, -14)),             # side screw
     ("3", (tx + EX, cover.Y_TOP + ES + 2, tz), (16, 12)),            # top screw
     ("4", (cover.X_UP_OUT + EX + 30, cover.Y_TOP, 12), (14, 20)),    # the cover
+    ("5", (cover.X_UP_OUT + EX + EI, marks.TEXT_V, 22), (16, 16)),   # white inlays
+    ("6", (back_panel.X0 + EP, 24, 6), (-4, -20)),                   # the back panel
+    ("7", (px_ + EP, back_panel.TOP_FACE_Y, pz), (-4, 20)),          # insert in the top boss of the panel
+    ("3", (px_, cover.Y_TOP + ES + 2, pz), (14, 14)),                # top screw of the panel
 ]
 draw = ImageDraw.Draw(img)
 font = ImageFont.truetype(os.path.join(HERE, "fonts", "Montserrat-Bold.ttf"), int(15 * scale))
