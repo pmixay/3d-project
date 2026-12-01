@@ -17,9 +17,9 @@ TARGET = -20.0  # per-segment loudness before the final loudnorm
 
 # (video, audio, start, end, measured LUFS, name plate (name, role) or None, subtitles [(t0, t1, text)] in source time)
 SEG = [
-    (V1, "d1.wav", 0.00, 5.05, -24.2, None,
+    (V1, "d1.wav", 0.00, 131 / 30, -24.2, None,
      [(0.00, 5.00, "Привет! Мы — «Печатники», и мы дали вторую жизнь\\Nстарому 3D-принтеру")]),
-    (V1, "d1.wav", 7.50, 12.95, -21.0, ("ЕРЕМЕЙ", "электроника и Klipper"),
+    (V1, "d1.wav", 218 / 30, 12.95, -21.0, ("ЕРЕМЕЙ", "электроника и Klipper"),
      [(8.06, 12.72, "Еремей — электронщик: модернизировал электронику\\Nи перевёл принтер на Klipper")]),
     (V1, "d1.wav", 15.10, 19.40, -20.9, ("АНДРЕЙ", "печатная голова и обдув"),
      [(15.42, 19.12, "Андрей спроектировал печатную голову\\Nи систему обдува")]),
@@ -37,6 +37,10 @@ SEG = [
       (2.10, 4.60, "Теперь принтер сам видит брак\\Nи останавливает печать")]),
 ]
 END = 3.4  # end card seconds
+# L-cut: the intro picture ends before the camera swing (source 4.40 s), but the last word
+# ("принтеру") runs to ~4.60 s, so its tail plays over the first frames of Еремей's shot
+# (whose own audio there is silence). {segment index: (source start, end, LUFS) of that tail}
+LCUT = {1: (131 / 30, 4.60, -24.2)}
 FPS = 30
 
 
@@ -58,12 +62,23 @@ for i, (v, a, s, e, lufs, _, _) in enumerate(SEG):
     d = round((e - s) * FPS) / FPS
     gain = TARGET - lufs
     out = f"{W}/seg{i}.mp4"
-    af = (f"volume={gain:.1f}dB,acompressor=threshold=-24dB:ratio=3:attack=8:release=120:makeup=2,"
-          f"afade=t=in:d=0.04,afade=t=out:st={d-0.06:.3f}:d=0.06,aresample=48000,apad,atrim=duration={d:.4f}")
-    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s}", "-t", f"{d}", "-i", v,
-         "-ss", f"{s}", "-t", f"{d}", "-i", f"{W}/{a}",
-         "-map", "0:v", "-map", "1:a", "-vf", f"fps={FPS},trim=duration={d:.4f},setpts=PTS-STARTPTS,{VF}", "-af", af, "-t", f"{d:.4f}",
-         "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-c:a", "pcm_s16le", "-ac", "2", out])
+    post = (f"acompressor=threshold=-24dB:ratio=3:attack=8:release=120:makeup=2,"
+            f"afade=t=in:d=0.04,afade=t=out:st={d-0.06:.3f}:d=0.06,aresample=48000,apad,atrim=duration={d:.4f}")
+    vf = f"fps={FPS},trim=duration={d:.4f},setpts=PTS-STARTPTS,{VF}"
+    cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{s}", "-t", f"{d}", "-i", v,
+           "-ss", f"{s}", "-t", f"{d}", "-i", f"{W}/{a}"]
+    if i in LCUT:
+        ts0, ts1, tl = LCUT[i]
+        tail = ts1 - ts0
+        cmd += ["-ss", f"{ts0}", "-t", f"{tail}", "-i", f"{W}/{a}"]
+        fc = (f"[2:a]volume={TARGET - tl:.1f}dB,afade=t=out:st={tail-0.08:.3f}:d=0.08[t];"
+              f"[1:a]atrim=start={tail:.4f},asetpts=PTS-STARTPTS,volume={gain:.1f}dB[m];"
+              f"[t][m]concat=n=2:v=0:a=1,{post}[ao];[0:v]{vf}[vo]")
+        cmd += ["-filter_complex", fc, "-map", "[vo]", "-map", "[ao]"]
+    else:
+        cmd += ["-map", "0:v", "-map", "1:a", "-vf", vf, "-af", f"volume={gain:.1f}dB,{post}"]
+    run(cmd + ["-t", f"{d:.4f}", "-c:v", "libx264", "-crf", "16", "-preset", "medium",
+               "-c:a", "pcm_s16le", "-ac", "2", out])
     parts.append((out, d))
 
 # ---------- 2. end card ----------
