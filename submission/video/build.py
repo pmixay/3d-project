@@ -38,9 +38,9 @@ SEG = [
 ]
 END = 3.4  # end card seconds
 # L-cut: the intro picture ends before the camera swing (source 4.40 s), but the last word
-# ("принтеру") runs to ~4.60 s, so its tail plays over the first frames of Еремей's shot
+# ("принтеру") decays until ~4.8 s, so its tail plays over the first frames of Еремей's shot
 # (whose own audio there is silence). {segment index: (source start, end, LUFS) of that tail}
-LCUT = {1: (131 / 30, 4.60, -24.2)}
+LCUT = {1: (131 / 30, 4.85, -24.2)}
 FPS = 30
 
 
@@ -62,8 +62,11 @@ for i, (v, a, s, e, lufs, _, _) in enumerate(SEG):
     d = round((e - s) * FPS) / FPS
     gain = TARGET - lufs
     out = f"{W}/seg{i}.mp4"
+    # no fades where the sound continues across the cut (L-cut)
+    fin = "" if i in LCUT else "afade=t=in:d=0.04,"
+    fout = "" if (i + 1) in LCUT else f"afade=t=out:st={d-0.06:.3f}:d=0.06,"
     post = (f"acompressor=threshold=-24dB:ratio=3:attack=8:release=120:makeup=2,"
-            f"afade=t=in:d=0.04,afade=t=out:st={d-0.06:.3f}:d=0.06,aresample=48000,apad,atrim=duration={d:.4f}")
+            f"{fin}{fout}aresample=48000,apad,atrim=duration={d:.4f}")
     vf = f"fps={FPS},trim=duration={d:.4f},setpts=PTS-STARTPTS,{VF}"
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{s}", "-t", f"{d}", "-i", v,
            "-ss", f"{s}", "-t", f"{d}", "-i", f"{W}/{a}"]
@@ -71,7 +74,7 @@ for i, (v, a, s, e, lufs, _, _) in enumerate(SEG):
         ts0, ts1, tl = LCUT[i]
         tail = ts1 - ts0
         cmd += ["-ss", f"{ts0}", "-t", f"{tail}", "-i", f"{W}/{a}"]
-        fc = (f"[2:a]volume={TARGET - tl:.1f}dB,afade=t=out:st={tail-0.08:.3f}:d=0.08[t];"
+        fc = (f"[2:a]volume={TARGET - tl:.1f}dB,afade=t=out:st={tail-0.22:.3f}:d=0.22[t];"
               f"[1:a]atrim=start={tail:.4f},asetpts=PTS-STARTPTS,volume={gain:.1f}dB[m];"
               f"[t][m]concat=n=2:v=0:a=1,{post}[ao];[0:v]{vf}[vo]")
         cmd += ["-filter_complex", fc, "-map", "[vo]", "-map", "[ao]"]
