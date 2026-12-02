@@ -39,9 +39,9 @@ NAME = "skr3ez_to_mksgen14_adapter"
 T = 3.0                                    # frame thickness
 RAIL = 8.0                                 # rail width: 4 mm either side of the hole lines, flush with the old outline
 CORNER, CORNER_T = 9.0, 2.0                # the corners, CORNER square, are stepped down to CORNER_T under the screw heads
-MKS_SCREW_D = 3.6                          # clearance for the M3 screws of the standoffs, with 0.3 mm of play all round
+MKS_SCREW_D = 3.2                          # close-fit holes for the M3 screws of the standoffs: 0.1 mm of play all round
 POST_D, POST_H = 8.0, 6.0                  # posts under the SKR 3 EZ: its pins end 2.9 mm above the frame
-INSERT_D = 4.0                             # hole for an M3 heat-set insert, right through post and frame
+INSERT_D = 4.0                             # holes in the posts for the SKR 3 EZ: for M3 heat-set inserts, right through
 INNER_R = 3.0                              # inside corners of the frame
 
 # where the lower left corner of the SKR 3 EZ is: centred along X, lower hole row on the lower rail

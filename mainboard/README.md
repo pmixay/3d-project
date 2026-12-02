@@ -35,7 +35,7 @@ So the two boards share nothing but the 76 mm distance (76.30 against 76.00), an
 
 Screws:
 
-1. To the standoffs: the screws that held the old board. The corners of the frame are stepped down to 2.0 mm, 0.4 mm more than the old board was thick, so those screws hold as before.
+1. To the standoffs: four M3 screws, the ones that held the old board. The holes are 3.2 mm, a close fit for M3. The corners of the frame are stepped down to 2.0 mm, 0.4 mm more than the old board was thick, so those screws hold as before.
 2. SKR 3 EZ to the frame: four M3 heat-set inserts (4.0 mm holes in the posts, as in the head) and four M3 × 6 or M3 × 8 screws. Without inserts: set `INSERT_D = 2.6` in the script and drive M3 × 8 screws straight into the plastic.
 
 Printing: flat, posts up, no supports, 143 × 99 mm on the bed, 9 mm high, 11 cm³. PETG or ABS: the frame sits next to the stepper drivers.
