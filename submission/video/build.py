@@ -3,9 +3,10 @@
 Inputs not stored in the repo: the two raw phone videos (set U, V1, V2),
 denoised tracks d1.wav / d2.wav (made with the ffmpeg chain in README.md) and words.json
 (word timings from faster-whisper on the final mix). Output: Hefest_video_vizitka.mp4.
+The end card (endcard.py) uses endcard_assets/: the background and printer render
+from the presentation Hefest_prezentaciya_2.pptx.
 """
 import subprocess, os
-from PIL import Image, ImageDraw
 
 W = os.path.dirname(os.path.abspath(__file__))
 U = "/root/.claude/uploads/add6929f-e788-56e4-a760-7e95807d696d"
@@ -36,7 +37,7 @@ SEG = [
      [(0.00, 2.10, "Я разработал систему компьютерного зрения."),
       (2.10, 4.60, "Теперь принтер сам видит брак\\Nи останавливает печать")]),
 ]
-END = 3.4  # end card seconds
+END = 4.0  # end card seconds
 # L-cut: the intro picture ends before the camera swing (source 4.40 s), but the last word
 # ("принтеру") decays until ~4.8 s, so its tail plays over the first frames of Еремей's shot
 # (whose own audio there is silence). {segment index: (source start, end, LUFS) of that tail}
@@ -85,20 +86,10 @@ for i, (v, a, s, e, lufs, _, _) in enumerate(SEG):
     parts.append((out, d))
 
 # ---------- 2. end card ----------
-bg = Image.new("RGB", (1280, 720), (14, 15, 18))
-dr = ImageDraw.Draw(bg)
-for y in range(720):  # subtle vertical gradient
-    c = int(14 + 18 * (y / 720))
-    dr.line([(0, y), (1280, y)], fill=(c, c, c + 4))
-dr.rectangle([96, 300, 104, 548], fill=(240, 160, 32))  # accent bar
-pr = Image.open(f"{IMG}/printer_front.png").convert("RGBA")
-pr = pr.resize((int(pr.width * 640 / pr.height), 640), Image.LANCZOS)
-bg.paste(pr, (1280 - pr.width - 70, 40), pr)
-bg.save(f"{W}/endcard.png")
-run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", f"{W}/endcard.png",
-     "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{END}",
-     "-vf", f"zoompan=z='1+0.0008*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={int(END*FPS)}:s=1280x720:fps={FPS},format=yuv420p",
-     "-c:v", "libx264", "-crf", "16", "-c:a", "pcm_s16le", "-shortest", f"{W}/endcard.mp4"])
+# In the style of the presentation (slides 1 and 7): its background, printer render, fonts and colours.
+import endcard
+endcard.build_layers(f"{W}/ec", FONTS, f"{W}/endcard_assets")
+endcard.render(f"{W}/ec", END, FPS, run, f"{W}/endcard.mp4")
 parts.append((f"{W}/endcard.mp4", END))
 
 # ---------- 3. concat ----------
@@ -120,9 +111,6 @@ ass = [
     "Style: Role,Montserrat SemiBold,25,&H0020A0F0,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0.5,0,1,0,0,7,0,0,0,1",
     "Style: Box,Montserrat,10,&H60000000,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
     "Style: Accent,Montserrat,10,&H0020A0F0,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
-    "Style: End1,Benzin-ExtraBold,100,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,6,0,1,0,0,4,0,0,0,1",
-    "Style: End2,Montserrat SemiBold,38,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,4,0,0,0,1",
-    "Style: End3,Montserrat SemiBold,30,&H0020A0F0,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,1,0,1,0,0,4,0,0,0,1",
     "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
 ]
 import json, difflib, re
@@ -193,14 +181,6 @@ for (v, a, s, e, _, plate, subs), (_, d) in zip(SEG, parts):
         ass.append(f"Dialogue: 1,{ts(ps)},{ts(pe)},Name,,0,0,0,,{{\\fad(200,250)}}{name}")
     t0 += d
 t0 += END
-# end card text
-es, ee = t0 - END + 0.15, t0
-ass += [
-    f"Dialogue: 1,{ts(es)},{ts(ee)},End1,,0,0,0,,{{\\fad(350,0)\\pos(126,320)}}HEFEST",
-    f"Dialogue: 1,{ts(es+0.35)},{ts(ee)},End2,,0,0,0,,{{\\fad(350,0)\\pos(130,398)}}новый принтер на базе старого",
-    f"Dialogue: 1,{ts(es+0.7)},{ts(ee)},End3,,0,0,0,,{{\\fad(350,0)\\pos(130,458)}}22 067 ₽ вместо 70 000 ₽  ·  ИИ-контроль печати",
-    f"Dialogue: 1,{ts(es+0.9)},{ts(ee)},End2,,0,0,0,,{{\\fad(350,0)\\pos(130,532)\\fs30\\alpha&H40&}}Команда «Печатники»",
-]
 with open(f"{W}/overlay.ass", "w", encoding="utf-8") as f:
     f.write("\n".join(ass) + "\n")
 TOTAL = t0
