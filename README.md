@@ -28,11 +28,11 @@ Team name: **«Печатники»**. Captain: Курышев Андрей Ва
 
 | Member | Role |
 | :--- | :--- |
-| Ляхов Еремей Константинович | Programmer and electronics: moved the mainboard and the BTT Pi v1.2 host from Marlin to Klipper, did the wiring and the soldering. |
-| Курышев Андрей Валерьевич (captain) | Design engineer, extruder developer: modelled the Hefest print head with its extruder; shares the mechanical work and the head assembly with Илья. |
-| Ворновский Илья Андреевич | Peripherals and sensors engineer: bed probe, nozzle cleaning system, cooling and lighting; shares the mechanical work with Андрей. |
-| Голубев Павел Александрович | AI print monitoring: the camera system that recognises print defects with machine learning. |
-| Кузнецов Пётр Алексеевич | Components and documentation: selecting and buying components, cost calculation, the project description and the presentation. |
+| Ляхов Еремей Константинович | Electronics: modernised the electronics and moved the printer to Klipper. |
+| Курышев Андрей Валерьевич (captain) | Design engineer: designed the print head and the part-cooling system. |
+| Ворновский Илья Андреевич | Assembly: assembled the printer and implemented bed calibration, nozzle cleaning and lighting. |
+| Голубев Павел Александрович | Computer vision: developed the computer-vision system, so the printer sees defects itself and stops the print. |
+| Кузнецов Пётр Алексеевич | Purchasing: bought the components and helped with the programming. |
 
 ## Repository contents
 
