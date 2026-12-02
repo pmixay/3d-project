@@ -3,7 +3,8 @@
 One shell that slides on from the front and closes the head in front of and above the X rail:
 a nose over the 3010 hotend fan and the hotend mounts, and a taller box over the extruder,
 the NEMA14 and the frame.  The back is closed by a separate panel (back_panel.py).
-The shell stands SIDE_ROOM = 2 mm off the hotend mounts on each side.
+The shell stands off the hotend mounts by GAP + SIDE_ROOM: 4.8 mm on the board side (-Z, the left side seen from the
+front), where the wires run up to the board, and 2.8 mm on the other.
 The front wall is closed.  The name and the icon (marks.py) are pockets MARK_DEPTH deep in it;
 inlays.py makes the white pieces that go into them.  Left open on purpose:
   - a hole in the +Z wall on the axis of the extruder's lever screw: the screw is turned through it
@@ -19,9 +20,9 @@ blower) is not covered: a shell there cannot be one piece with this one, and the
 
 Fixing: three M3 x 8 screws of its own into heat-set inserts (cover_points.py) - two through the
 side walls into the lower blocks of hotend mount 2 (mount2_probe.py), one through the top into
-a boss on the frame (frame_cover.py).  The side screws sit on pads that bridge the 2.8 mm between
-the wall and the mount; their heads are sunk into the wall, so the same M3 x 8 reaches as deep as
-before.  Two more holes, one in the +Z wall and one in the top, take the screws of the back panel.
+a boss on the frame (frame_cover.py).  The side screws sit on pads that bridge the room between
+the wall and the mount; their heads are sunk into wall and pad, so the same M3 x 8 reaches as deep
+as before.  Two more holes, one in the +Z wall and one in the top, take the screws of the back panel.
 
 Printing: top face on the bed, no supports.  Every wall is vertical in that position, the nose
 grows out of the front wall along a 45 degree slope, the screw pads and the lever-screw hole end
@@ -51,7 +52,8 @@ HEAD_TOP_Y = 62.4                         # the inner top face is GAP above this
 FRAME_REAR_X = 27.0
 FILAMENT = (-38.9, 0.1)                   # filament axis (x, z)
 GAP = 0.8                                 # to the top of mount 2 and of the head
-SIDE_ROOM = 2.0                           # extra room on each side, on top of GAP: 2.8 mm between the walls and the wings
+SIDE_ROOM = (4.0, 2.0)                    # extra room on the -Z and the +Z side, on top of GAP: 4.8 and 2.8 mm between
+                                          # the walls and the wings; the -Z side is where the wires go up to the board
 WALL, PLATE = 1.6, 2.4
 X_IN = FAN_FRONT_X - 1.2                  # inner face of the nose front plate
 X_OUT = X_IN - PLATE
@@ -63,11 +65,12 @@ Y_BOTTOM = -44.5                          # 1.3 mm below the probe seat, 1.9 mm 
 Y_SLOPE = 11.0                            # the 45 degree slope of the nose starts here on the upper front wall
 Y_RAIL = 16.0                             # lower edge of the side walls behind X_RAIL: 1 mm above the belt cover
 Y_TOP = HEAD_TOP_Y + GAP + WALL
-Z0, Z1 = WING_Z[0] - GAP - SIDE_ROOM - WALL, WING_Z[1] + GAP + SIDE_ROOM + WALL
+Z0, Z1 = WING_Z[0] - GAP - SIDE_ROOM[0] - WALL, WING_Z[1] + GAP + SIDE_ROOM[1] + WALL
 FAN_HOLE_D, FAN_RIM = 27.0, 2.0            # opening for the fan; rim left below it
-PAD_D, SIDE_PAD = 9.0, GAP + SIDE_ROOM - 0.2             # pads under the screws: the side ones stop 0.2 mm short of the mount
-HEAD_D, HEAD_SINK = 6.4, 2.0              # the heads of the side screws (5.7 x 1.65 mm) are sunk this deep into wall and pad
-SCREW_SEAT_Z = (Z0 + HEAD_SINK, Z1 - HEAD_SINK)          # where those heads sit: 2.2 mm of plastic under them, as before
+PAD_D = 9.0                               # pads under the screws
+SIDE_PAD = (GAP + SIDE_ROOM[0] - 0.2, GAP + SIDE_ROOM[1] - 0.2)      # the side ones (-Z, +Z) stop 0.2 mm short of the mount
+HEAD_D, HEAD_SINK = 6.4, SIDE_ROOM        # the heads of the side screws (5.7 x 1.65 mm) are sunk this deep into wall and pad
+SCREW_SEAT_Z = (Z0 + HEAD_SINK[0], Z1 - HEAD_SINK[1])    # where those heads sit: 2.2 mm of plastic under them, as before
 LEVER_SCREW, LEVER_HOLE_D = (-32.5, 25.6), 8.0           # axis (x, y) of the extruder's lever screw, which runs along Z with its
                                                          # head on the +Z side; the hole for it in the +Z wall
 BOARD_X = B.X0 - 1.5                                     # -17.0: the -Z wall ends here: behind it is the board
@@ -111,17 +114,18 @@ def front_cut(x_in, thickness, pts):
 def side_pad(x, y, z_wall, inward):
     """Screw pad on the inside of a side wall (inner face z_wall, inward = +1 or -1 along Z).
 
-    Square, SIDE_PAD thick; the side that faces the bed in print (+Y) runs out along a 45 degree slope.
+    Square, as thick as SIDE_PAD says for that side; the side that faces the bed in print (+Y) runs out along a 45 degree slope.
     """
-    a = PAD_D / 2
-    pts = [(y - a, -0.1), (y - a, SIDE_PAD), (y + a, SIDE_PAD), (y + a + SIDE_PAD + 0.1, -0.1)]        # (y, distance from the wall)
+    a, t = PAD_D / 2, SIDE_PAD[0 if inward > 0 else 1]
+    pts = [(y - a, -0.1), (y - a, t), (y + a, t), (y + a + t + 0.1, -0.1)]        # (y, distance from the wall)
     return cq.Workplane("YZ").polyline([(v, z_wall + inward * d) for v, d in pts]).close().extrude(PAD_D).translate((x - a, 0, 0))
 
 
 def side_screw_hole(x, y, z_out, inward):
     """Clearance hole through a side wall and its pad, with the pocket for the screw head on the outside."""
-    lo, hi = sorted((z_out - inward, z_out + inward * (WALL + SIDE_PAD + 1)))
-    head = sorted((z_out - inward, z_out + inward * HEAD_SINK))
+    side = 0 if inward > 0 else 1
+    lo, hi = sorted((z_out - inward, z_out + inward * (WALL + SIDE_PAD[side] + 1)))
+    head = sorted((z_out - inward, z_out + inward * HEAD_SINK[side]))
     return zcyl(CP.SCREW_D, lo, hi, x, y).union(zcyl(HEAD_D, head[0], head[1], x, y))
 
 
