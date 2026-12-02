@@ -35,15 +35,29 @@ Research date: November 2026. Sources are linked; anything we did not verify our
 **Fine-tuning: why not now.** We have no footage of our own printer yet. The public sets are small, imbalanced or unlicensed, and the one large clean set (Zenodo) has a single printer, filament and geometry, so a model fine-tuned on it would learn "red block on a Prusa". The tooling for when our own footage exists:
 `python -m hercules record` (capture sessions) → `tools/contact_sheet.py` (find onset frames) → `datasets/labels/*.json` → `tools/score_sessions.py` + `tools/evaluate.py` (session-level evaluation). A fine-tune that does not beat the pretrained model on held-out *sessions* should not ship.
 
-## 4a. Camera in use: CSI ribbon module on a Raspberry Pi
+## 4a. The first camera: CSI ribbon module on a Raspberry Pi
 
-The team's camera is a small CSI board camera with an M12 lens and a flat ribbon cable (Raspberry Pi camera format). Consequences we checked:
+*Update 02.12.2026:* the printer now uses the Creality Nebula USB camera on the BTT Pi (§ 4), and the monitor runs on the BTT Pi. The notes below are for the CSI module, which needs a Raspberry Pi.
+
+The team's first camera is a small CSI board camera with an M12 lens and a flat ribbon cable (Raspberry Pi camera format). Consequences we checked:
 - **The BTT Pi v1.2 has no CSI connector.** Its listed I/O is 4× USB 2.0, micro-HDMI, Ethernet, GPIO, SPI-screen and UART ([CNX Software](https://www.cnx-software.com/2023/05/01/bigtreetech-pi-v1-2-a-raspberry-pi-sized-allwinner-h616-sbc-for-3d-printers/), [Tom's Hardware](https://www.tomshardware.com/news/bigtreetech-pi-12-a-raspberry-pi-alternative-aimed-squarely-at-3d-printers), [LinuxGizmos](https://linuxgizmos.com/btt-pi-is-a-low-cost-allwinner-h616-based-sbc/)). PCs and laptops have no CSI port either. **The monitor therefore runs on a Raspberry Pi**, which also keeps the network off the Klipper host.
 - On current Raspberry Pi OS, CSI cameras are driven by **libcamera**. OpenCV's V4L2 capture cannot use them directly, so Hercules reads them through `rpicam-vid` (`libcamera-vid` on Bullseye) as an MJPEG stream (`camera.source = "csi"`). The command line is built from fixed arguments only, because the source can be changed from the dashboard.
 - **Sensor:** most cheap M12 modules use the OV5647 (Camera v1, 5 MP), which libcamera supports. Confirm with `rpicam-hello --list-cameras`. Setup and troubleshooting: [RASPBERRY_PI.md](RASPBERRY_PI.md).
 - **Image quality:** these modules are noisy in dim light. The temporal averaging option and its measured effect are in EVALUATION § 5c.
 
-## 4. Camera: Creality Nebula Camera (model NC01, in hand) — Linux compatibility still **to be tested**
+## 4. Camera: Creality Nebula Camera (model NC01) — works (UVC, MJPG up to 1080p30)
+
+**Tested on the BTT Pi on 01–02.12.2026: compatible.**
+
+- USB ID `a108:2231`, "CCX2F3298" (UnionImage / Ingenic). A standard **UVC** webcam (`uvcvideo`): `/dev/video1`, with `/dev/video2` for metadata. On the BTT Pi `/dev/video0` is the hardware decoder (`cedrus`); `camera.source = "auto"` skips it correctly.
+- Formats: **MJPG**, YUYV, NV12, H264. MJPG sizes: 1920×1080, 1280×960, 1280×720, 800×600, 640×480 and 640×360, each at 30, 25, 20, 15, 10 and 5 fps.
+- Measured: 1280×720 MJPG at 5 fps gave 5.11 fps; 1920×1080 MJPG at 30 fps gave 29.08 fps. `hercules check-camera`: online, 1280×720, 7.5 fps, no reconnects.
+- Picture: sharp and wide-angle. In dim room light it is nearly grey (infrared mode), as expected below. Sample frames: [720p from `check-camera`](img/nebula-720p-check-camera.jpg), [1080p from v4l2](img/nebula-1080p-v4l2.jpg).
+- The fallback to `fourcc = ""` is not needed.
+
+Not done yet: the camera is not mounted and aimed at the bed, so there is no recording of our own printer.
+
+The notes from before the test follow, for the record.
 
 *Update Nov 30:* the team now has the camera (box: model NC01, input 5 V 0.5 A). Hercules picks it up automatically with `camera.source = "auto"` (first USB/UVC camera). The 5-minute test is in [RASPBERRY_PI.md § 2b](RASPBERRY_PI.md#2b-using-the-creality-nebula-camera-usb-instead).
 

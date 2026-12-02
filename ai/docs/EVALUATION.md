@@ -199,11 +199,11 @@ Derived from the measurements above. Requirements for hosts we could not measure
 
 | Host | Status | Recommendation |
 | :--- | :--- | :--- |
-| **Raspberry Pi with 1 GB RAM, 64-bit Raspberry Pi OS, CSI camera** (our target) | **Not measured yet**: no Pi was available. A Pi core is slower than the measured Xeon core, so expect several times the latencies above. | `config/hercules.rpi.toml`: INT8 model (268 MB vs 433 MB process RAM on x86), `interval_s = 12` (no latency loss per § 3 and § 7), 3 threads. Measure with `tools/benchmark.py` ([RASPBERRY_PI.md § 5](RASPBERRY_PI.md#5-measure-the-pi-this-has-not-been-done-yet)). |
+| **Raspberry Pi with 1 GB RAM, 64-bit Raspberry Pi OS, CSI camera** (the original target) | **Not measured yet**: no Pi was available. A Pi core is slower than the measured Xeon core, so expect several times the latencies above. | `config/hercules.rpi.toml`: INT8 model (268 MB vs 433 MB process RAM on x86), `interval_s = 12` (no latency loss per § 3 and § 7), 3 threads. Measure with `tools/benchmark.py` ([RASPBERRY_PI.md § 5](RASPBERRY_PI.md#5-measure-the-pi-this-has-not-been-done-yet)). |
 | Raspberry Pi 4/5 with 2 GB+ | **Not measured.** | Same preset; FP32 (`model_path` = the fallback file) is also possible and warns 12–48 s earlier. |
 | Any x86-64 PC from roughly the last 10 years, ≥ 2 cores, ≥ 2 GB RAM | Measured class: a 4-vCPU Xeon VM gives 60–206 ms per analysis | Works with default settings, e.g. a laptop with a USB camera. |
 | Old dual-core laptop/PC (e.g. Core 2 / early i3) | Not measured. **Estimate**: 0.5–1.5 s per analysis | Usable: `threads = 2`, `interval_s = 6–12` (§ 3 shows no latency loss up to 12 s). |
-| BTT Pi v1.2 (Allwinner H616, 4× Cortex-A53 1.5 GHz, 1 GB RAM), also the Klipper host | **Not measured** (no board access) | Not recommended. 450 MB RSS on a 1 GB board shared with Klipper is risky. If tried at all: INT8 model, `threads = 1`, `interval_s ≥ 12`, and run `tools/benchmark.py` first. Keep Klipper's `Timer too close` log under observation. |
+| BTT Pi v1.2 (Allwinner H616, 4× Cortex-A53 1.5 GHz, 969 MB RAM), also the Klipper host — **where the monitor runs on the Hefest since 01.12.2026** | **Measured** (`results/benchmark_btt-pi.json`): one network pass 2.51 s (INT8) or 4.21 s (FP32) on 2 threads, 1.86 s or 2.47 s on 4; process 294 MB (INT8) or 389 MB (FP32). The configuration in use (INT8, 2 threads, TTA on) takes 4.86 s per analysis at 280 MB. Klipper's timing during a real print is **not measured**. | `config/hercules.btt-pi.toml` with the limits in `deploy/10-btt-pi-limits.conf`: INT8, `threads = 2`, `interval_s = 12`. Watch Klipper's log for `Timer too close` on the first prints; the fallback is `interval_s = 20` or `threads = 1`. Details: [README](../README.md#running-on-the-btt-pi-itself). |
 
 ## 7. INT8 model — the Raspberry Pi default
 
@@ -232,12 +232,12 @@ Raw data: [`results/eval_int8.json`](results/eval_int8.json), [`results/benchmar
 
 ## 8. What we could not measure, and limitations
 
-- **Our own printer.** No recording of the Hefest/Hercules printer exists yet (the camera has not been bought; § RESEARCH 4). Every detection number above comes from one other printer, a Prusa MK3-type with red PLA, a simple block, three side cameras and lab lighting. Different filament colours (especially black or transparent), a top-down view, or a cluttered enclosure can change the false-alarm rate. **First action once the camera is installed:** record 5–10 normal prints with `python -m hercules record` and re-run § 2 on them. Automatic pausing is the default; if false alarms appear on our printer, use `pause_policy = "confirm"` until they are resolved.
+- **Our own printer.** No recording of the Hefest/Hercules printer exists yet (the camera is in hand and works, but is not mounted; § RESEARCH 4). Every detection number above comes from one other printer, a Prusa MK3-type with red PLA, a simple block, three side cameras and lab lighting. Different filament colours (especially black or transparent), a top-down view, or a cluttered enclosure can change the false-alarm rate. **First action once the camera is installed:** record 5–10 normal prints with `python -m hercules record` and re-run § 2 on them. Automatic pausing is the default; if false alarms appear on our printer, use `pause_policy = "confirm"` until they are resolved.
 - **Sample size.** 3 failing and 6 non-failing sessions. 0 false alarms in 5.4 h does **not** prove a rate of 0. The 95 % upper bound for a Poisson count of 0 over 5.38 h is about **0.56 false alarms per printing hour**. Recall 3/3 has a 95 % lower bound of 0.29 (Clopper–Pearson).
 - **Failure types.** Validated: spaghetti. Not detected: layer shift (0/3, maximum score after the shift 0.30). Not measured, no labelled data: part detachment without mess, warping, under-extrusion, first-layer defects, gradual deterioration.
 - **Detection latency** is 1–4 minutes after the first strand. Some filament is wasted before a pause, but the print is stopped long before a large spaghetti nest forms around the nozzle.
-- **BTT Pi** performance: not measured (§ 6).
-- **Camera:** the Creality Nebula has not been tested (RESEARCH § 4).
+- **BTT Pi:** inference speed and memory are measured (§ 6). Klipper's timing while the monitor analyses during a real print is not.
+- **Camera:** the Creality Nebula works on the BTT Pi (RESEARCH § 4), but nothing has been recorded with it on the printer yet.
 - **Live network faults** (Moonraker down, camera unplugged, stream stalls) are covered by automated tests with simulated faults, not by tests on the physical printer.
 - **Long-term operation:** 40 minutes measured (§ 9), not days.
 

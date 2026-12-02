@@ -6,11 +6,12 @@ Head coordinates (as in the team's KOMPAS assembly): origin at the MGN12H carria
 Inputs
   parts_dir   the team's assembly export ("Сборка/Hefest extruder.stp", KAPACbik/Hefest, branch
               Side-PCB-test, 18697e8) split into .brep files by split_assy.py
-  head/v3     frame v3 with the cover boss, hotend mount 2 with the MicroProbe seat, the probe, the cover
+  head/v3     frame v3 with the cover boss, hotend mount 2 with the MicroProbe seat, the probe, the cover with
+              its white inlays and its back panel
 
 What goes in: everything in the assembly except the carriage block (the printer model has its
 own), with the frame and hotend mount 2 replaced by their v3 versions, plus the BIQU MicroProbe
-and the cover with its three screws (nodes "head_cover*", so that renders can hide them).
+and the cover with its inlays, back panel and screws (nodes "head_cover*", so that renders can hide them).
 With --by-part the printed parts get one colour each, as in the CAD screenshots.
 The toolhead board of the assembly is a 40 x 40 mm placeholder of the first-generation EBB42.  With
 --board=<file> the real EBB42 GEN2 is put in its place: <file> is the official CAD
@@ -27,10 +28,12 @@ import cadquery as cq
 HERE = os.path.dirname(os.path.abspath(__file__))
 V3 = os.path.join(HERE, "..", "..", "head", "v3")
 sys.path.insert(0, V3)
+import back_panel       # noqa: E402
 import board as board_v3  # noqa: E402
 import cover            # noqa: E402
 import cover_points     # noqa: E402
 import frame_cover      # noqa: E402
+import inlays           # noqa: E402
 import mount2_probe     # noqa: E402
 import probe            # noqa: E402
 
@@ -52,9 +55,10 @@ C = {
     "terminal": (0.20, 0.60, 0.25),
     "probe": (0.90, 0.45, 0.08),
     "screw": (0.78, 0.80, 0.82),
+    "inlay": (1.00, 1.00, 0.95),          # white plastic (kept off pure grey: the renderer draws light greys as metal)
     # one colour per printed part (--by-part)
     "frame": (0.16, 0.32, 0.62), "belt_cover": (0.80, 0.42, 0.12), "mount1": (0.25, 0.60, 0.33), "mount2": (0.20, 0.62, 0.62),
-    "triangle": (0.66, 0.20, 0.16), "duct": (0.85, 0.68, 0.15), "minifeeder": (0.55, 0.75, 0.25), "cover": (0.88, 0.89, 0.90),
+    "triangle": (0.66, 0.20, 0.16), "duct": (0.85, 0.68, 0.15), "minifeeder": (0.55, 0.75, 0.25), "cover": (0.17, 0.18, 0.20),
 }
 assy = cq.Assembly(name="hefest_head")
 
@@ -118,13 +122,20 @@ add("head_ebb42_gen2_small", wp([b for b in rest if b.Volume() <= 60]), "steel")
 
 # BIQU MicroProbe V2 and the front cover
 add("head_microprobe", probe.probe_model(), "probe")
-# with --exploded the cover is pulled off to the front and its screws are backed out (for the mounting picture)
-EXPLODE_X, EXPLODE_SCREW = (-55.0, 14.0) if "--exploded" in sys.argv else (0.0, 0.0)
+# with --exploded the cover is pulled off to the front, the inlays out of their pockets, the back panel off to the back,
+# and the screws are backed out (for the mounting picture)
+EXPLODE_X, EXPLODE_SCREW, EXPLODE_INLAY, EXPLODE_PANEL = (-55.0, 14.0, -10.0, 30.0) if "--exploded" in sys.argv else (0.0, 0.0, 0.0, 0.0)
 add("head_cover", cover.build().translate((EXPLODE_X, 0, 0)), "printed", "cover")
-side_a, side_b, top = cover_points.screws((cover.Z0, cover.Z1), cover.Y_TOP)
+add("head_cover_inlays", wp([p.translate((EXPLODE_X + EXPLODE_INLAY, 0, 0)) for p in inlays.in_place(inlays.text() + inlays.icon())]), "inlay")
+add("head_cover_back_panel", back_panel.build().translate((EXPLODE_PANEL, 0, 0)), "printed", "cover")
+side_a, side_b, top = cover_points.screws(cover.SCREW_SEAT_Z, cover.Y_TOP)
+panel_side, panel_top = cover_points.panel_screws(cover.SCREW_SEAT_Z[1], cover.Y_TOP)
 add("head_cover_screws", wp([side_a.translate((EXPLODE_X, 0, -EXPLODE_SCREW)).val(), side_b.translate((EXPLODE_X, 0, EXPLODE_SCREW)).val(),
-                             top.translate((EXPLODE_X, EXPLODE_SCREW, 0)).val()]), "steel")
+                             top.translate((EXPLODE_X, EXPLODE_SCREW, 0)).val(), panel_side.translate((0, 0, EXPLODE_SCREW)).val(),
+                             panel_top.translate((0, EXPLODE_SCREW, 0)).val()]), "steel")
 add("head_inserts_cover", wp([s.val() for s in cover_points.inserts()]), "brass")
+add("head_cover_inserts_panel", wp([s.translate((EXPLODE_PANEL, 0, 0)).val()
+                                    for s in cover_points.panel_inserts(back_panel.SIDE_FACE_Z, back_panel.TOP_FACE_Y)]), "brass")
 
 os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
 assy.export(out, tolerance=0.08, angularTolerance=0.35)

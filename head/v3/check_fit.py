@@ -5,8 +5,9 @@ parts_dir: the team's assembly export ("Сборка/Hefest extruder.stp" from K
 split into .brep files by model/tools/split_assy.py.
 
 The toolhead board of the assembly is a 40 x 40 mm placeholder, so it is left out and the real
-outline of the EBB42 GEN2 (board.py) is checked in its place.  The cover's three screws are checked
-too: a screw that runs past the bottom of its insert hole shows up as a clash with the printed part.
+outline of the EBB42 GEN2 (board.py) is checked in its place.  The cover's three screws and the two
+of the back panel are checked too: a screw that runs past the bottom of its insert hole shows up
+as a clash with the printed part.  The white inlays are checked in their pockets.
 """
 import json
 import os
@@ -15,11 +16,13 @@ import sys
 import cadquery as cq
 from OCP.BRepBuilderAPI import BRepBuilderAPI_Sewing
 
+import back_panel
 import board
 import cover
 import cover_points as CP
 import frame_cover
 import frame_v3
+import inlays
 import mount2_probe
 import probe as P
 
@@ -32,8 +35,13 @@ BOARD_ITEM = 27                                       # the placeholder board: r
 frame_boss = frame_cover.build().cut(frame_v3.build()[0]).val()
 new = {"cover boss on the frame": frame_boss, "mount 2 with probe seat": mount2_probe.build().val(), "MicroProbe": P.probe_model().val(), "cover": cover.build().val()}
 new["EBB42 GEN2 (real outline)"] = board.build().val()
-for name, screw in zip(("cover screw, -Z side", "cover screw, +Z side", "cover screw, top"), CP.screws((cover.Z0, cover.Z1), cover.Y_TOP)):
+for name, screw in zip(("cover screw, -Z side", "cover screw, +Z side", "cover screw, top"), CP.screws(cover.SCREW_SEAT_Z, cover.Y_TOP)):
     new[name] = screw.val()
+new["back panel"] = back_panel.build().val()
+for name, screw in zip(("panel screw, +Z side", "panel screw, top"), CP.panel_screws(cover.SCREW_SEAT_Z[1], cover.Y_TOP)):
+    new[name] = screw.val()
+new["inlay, name"] = cq.Compound.makeCompound(inlays.in_place(inlays.text()))
+new["inlay, icon"] = cq.Compound.makeCompound(inlays.in_place(inlays.icon()))
 # room the probe needs besides its own body: the pin moving, and the cable plug behind the connector
 b = new["MicroProbe"].BoundingBox()
 new["probe cable plug (8 mm behind the connector)"] = cq.Workplane("XY").box(11.5, 3.5, 8.0, centered=(True, True, False)).translate(

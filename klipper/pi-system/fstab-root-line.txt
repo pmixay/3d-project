@@ -1,0 +1,1 @@
+UUID=50fbe113-a383-4d6f-bd89-e6456ad52bdb / ext4 defaults,commit=30,errors=remount-ro 0 1
