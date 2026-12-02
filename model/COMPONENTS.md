@@ -83,7 +83,7 @@ printed arm, braided harness looping above the printer). The model shows the new
 | 3010 hotend fan, 5015 part-cooling blower | `head_fans` | |
 | BIGTREETECH EBB42 GEN2 V1.0 | `head_ebb42_gen2_*` | The board from the team's assembly; on the left side wall of the head, XT30 up. |
 | BIQU MicroProbe V2 | `head_microprobe` | Official mockup, pin extended; under the front hotend mount, shown in orange. |
-| Head cover with the printer name | `head_cover`, `head_cover_screws`, `head_inserts_cover` | One shell over the front and top of the head, on three M3 screws of its own. |
+| Head cover with the printer name and the hammer-and-anvil icon | `head_cover`, `head_cover_inlays`, `head_cover_back_panel`, `head_cover_screws`, `head_inserts_cover`, `head_cover_inserts_panel` | One shell over the front and top of the head, on three M3 screws of its own; the name and the icon are white inlays; a separate panel on two more screws closes the back. |
 | Single 24 V + CAN cable from the XT30 to the rear-right corner | `toolhead_cable_can` | Route approximate. Hidden in the presentation renders. |
 
 ## Electronics tray (underside)

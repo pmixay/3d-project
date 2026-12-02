@@ -156,7 +156,7 @@ para("Отраслевой молодёжный чемпионат по адди
 para("HEFEST: НОВЫЙ ПРИНТЕР НА БАЗЕ СТАРОГО", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, indent=False, after=0, before=6)
 para("вторая жизнь 3D-принтера Imprinta Hercules H18 2018 года: от оригинала остались рама, механические составляющие и стол",
      bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, indent=False, after=6)
-para("**Направление:** оборудование для 3D-печати.   **Команда:** «Печатники».", indent=False, after=0)
+para("**Направление:** тюнинг.   **Команда:** «Печатники».", indent=False, after=0)
 para("**Капитан:** Курышев Андрей Валерьевич.", indent=False, after=0)
 para("**Учебное заведение:** Университетский лицей № 1523 предуниверситария НИЯУ МИФИ.", indent=False, after=6)
 
