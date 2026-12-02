@@ -1,7 +1,7 @@
-"""End card in the style of the presentation (Hefest_prezentaciya_2.pptx, slides 1 and 7).
+"""End card in the style of the presentation (submission/Hefest_prezentaciya.pptx, slide 1).
 
-Background and printer render are the presentation's own images; fonts, colours and the
-cost figures are taken from the slides. Layers are drawn at 2x and scaled down, then
+Background and printer render are the presentation's own images; text, fonts, colours and
+placement follow the title slide. Layers are drawn at 2x and scaled down, then
 animated in ffmpeg: the printer slides in, the text groups fade up one after another.
 """
 import os
@@ -12,10 +12,9 @@ WW, HH = 1280, 720
 ORANGE = (0xFF, 0x7A, 0x1A, 255)
 TEAL = (0x2B, 0xD1, 0xC2, 255)
 WHITE = (0xF2, 0xF4, 0xF5, 255)
-GREY = (0x9A, 0xA8, 0xAD, 255)
-RULE = (0x2B, 0x37, 0x3B, 255)
 X0 = 61                     # left margin of slide 1 (581025 EMU)
-R = 657                     # right end of the rules = width of the title
+DESC = ("Мы дали вторую жизнь Imprinta Hercules H18 2018 года: от оригинала остались только рама, "
+        "механические составляющие и стол, вся электроника была обновлена.")
 
 
 def _font(fonts, name, px):
@@ -59,30 +58,33 @@ def build_layers(out, fonts, assets):
 
     # 1. title, as slide 1: "Hefest" orange, the rest light
     L = _layer(); dr = ImageDraw.Draw(L)
-    f = bold(40)
-    _text(dr, (X0, 78), [("Hefest", ORANGE), (": новый принтер", WHITE)], f)
-    _text(dr, (X0, 130), [("на базе старого.", WHITE)], f)
+    f = bold(42)
+    _text(dr, (X0, 66), [("Hefest", ORANGE), (": новый принтер", WHITE)], f)
+    _text(dr, (X0, 120), [("на базе старого.", WHITE)], f)
     _down(L).save(os.path.join(out, "l_title.png"))
 
-    # 2. cost, as slide 7: total in teal, new printer in orange, thin rules
+    # 2. description, slide 1 text as is (Montserrat Medium, 1.42 line spacing, 612 px column)
     L = _layer(); dr = ImageDraw.Draw(L)
-    y = 262
-    dr.line([(X0 * S, y * S), (R * S, y * S)], fill=RULE, width=S)
-    _text(dr, (X0, y + 22), [("22 067 ₽", TEAL)], bold(34))
-    _text(dr, (X0, y + 72), [("пересборка Hefest", WHITE)], med(18))
-    cx = 360
-    _text(dr, (cx, y + 22), [("от 70 000 ₽", ORANGE)], bold(34))
-    _text(dr, (cx, y + 72), [("новый принтер класса P1S", WHITE)], med(18))
-    y2 = y + 116
-    dr.line([(X0 * S, y2 * S), (R * S, y2 * S)], fill=RULE, width=S)
-    _text(dr, (X0, y2 + 18), [("Klipper  ·  автоочистка сопла  ·  ИИ-контроль печати", GREY)], med(17))
-    _down(L).save(os.path.join(out, "l_cost.png"))
+    f = med(23)
+    words, line, y = DESC.split(), "", 246
+    lines = []
+    for w in words:
+        t = (line + " " + w).strip()
+        if dr.textlength(t, font=f) / S > 612 and line:
+            lines.append(line); line = w
+        else:
+            line = t
+    lines.append(line)
+    for ln in lines:
+        _text(dr, (X0 + 4, y), [(ln, WHITE)], f)
+        y += 34
+    _down(L).save(os.path.join(out, "l_desc.png"))
 
     # 3. team block, as slide 1 (bottom left)
     L = _layer(); dr = ImageDraw.Draw(L)
     _text(dr, (X0, 584), [("Команда «Печатники»", TEAL)], mbold(22))
     _text(dr, (X0, 619), [("Чемпионат «3D Профи»", WHITE)], med(18))
-    _text(dr, (X0, 646), [("Направление «Оборудование для 3D-печати»", WHITE)], med(18))
+    _text(dr, (X0, 646), [("Направление «Тюнинг»", WHITE)], med(18))
     _down(L).save(os.path.join(out, "l_team.png"))
 
 
@@ -100,7 +102,7 @@ def render(out, end, fps, run, dst):
         f"[v3][c]overlay=x=0:y='14*{ease(0.95, 0.6)}':eval=frame,format=yuv420p[vo]"
     )
     cmd = ["ffmpeg", "-v", "error", "-y"]
-    for n in ("l_bg", "l_printer", "l_title", "l_cost", "l_team"):
+    for n in ("l_bg", "l_printer", "l_title", "l_desc", "l_team"):
         cmd += ["-loop", "1", "-framerate", f"{fps}", "-t", f"{end}", "-i", os.path.join(out, n + ".png")]
     cmd += ["-f", "lavfi", "-t", f"{end}", "-i", "anullsrc=r=48000:cl=stereo",
             "-filter_complex", fc, "-map", "[vo]", "-map", "5:a", "-t", f"{end}",

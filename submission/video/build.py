@@ -4,7 +4,7 @@ Inputs not stored in the repo: the two raw phone videos (set U, V1, V2),
 denoised tracks d1.wav / d2.wav (made with the ffmpeg chain in README.md) and words.json
 (word timings from faster-whisper on the final mix). Output: Hefest_video_vizitka.mp4.
 The end card (endcard.py) uses endcard_assets/: the background and printer render
-from the presentation Hefest_prezentaciya_2.pptx.
+from the presentation submission/Hefest_prezentaciya.pptx (slide 1).
 """
 import subprocess, os
 
@@ -86,7 +86,7 @@ for i, (v, a, s, e, lufs, _, _) in enumerate(SEG):
     parts.append((out, d))
 
 # ---------- 2. end card ----------
-# In the style of the presentation (slides 1 and 7): its background, printer render, fonts and colours.
+# The title slide of the presentation: its background, printer render, text, fonts and colours.
 import endcard
 endcard.build_layers(f"{W}/ec", FONTS, f"{W}/endcard_assets")
 endcard.render(f"{W}/ec", END, FPS, run, f"{W}/endcard.mp4")
