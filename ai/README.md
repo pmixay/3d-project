@@ -1,6 +1,6 @@
 # Hercules AI — print failure monitor
 
-The camera subsystem of the Hefest / Hercules printer rebuild (owner: Голубев Павел). It runs on a **Raspberry Pi** next to the printer, watches the print through a CSI ribbon camera (or a USB/network camera) and runs a neural network on the frames. A temporal decision engine sits between the network and the alerts, so it only raises an incident when a failure is persistent. It shows everything on a local dashboard and can pause the print through Moonraker. Klipper keeps full control of the printer. This process can only **pause**: it never resumes, cancels, heats or moves anything.
+The camera subsystem of the Hefest / Hercules printer rebuild (owner: Голубев Павел). It watches the print through a camera and runs a neural network on the frames. On the Hefest printer it runs on the **BTT Pi** itself, next to Klipper, with a Creality Nebula USB camera (since 01.12.2026, [measured](#running-on-the-btt-pi-itself)); it was designed for a separate **Raspberry Pi** with a CSI ribbon camera and supports that setup as before. A temporal decision engine sits between the network and the alerts, so it only raises an incident when a failure is persistent. It shows everything on a local dashboard and can pause the print through Moonraker. Klipper keeps full control of the printer. This process can only **pause**: it never resumes, cancels, heats or moves anything.
 
 Everything runs locally: no cloud service, account or subscription is needed.
 
@@ -9,7 +9,7 @@ Everything runs locally: no cloud service, account or subscription is needed.
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Pipeline diagram, design decisions, Obico vs. own pipeline, what is ours and what is third-party |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Models, datasets, licences, camera compatibility (Creality Nebula) |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | **Measured** detection quality, false alarms per hour, latency, inference interval and hardware benchmarks |
-| [docs/RASPBERRY_PI.md](docs/RASPBERRY_PI.md) | **Target setup:** Raspberry Pi + CSI camera — hardware, camera check, install, Pi defaults, how to measure the Pi |
+| [docs/RASPBERRY_PI.md](docs/RASPBERRY_PI.md) | Separate Raspberry Pi + CSI camera (the original target setup) — hardware, camera check, install, Pi defaults, how to measure the Pi |
 | [docs/DEMO.md](docs/DEMO.md) | Step-by-step competition demonstration (December 3, 2026) |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Camera, Moonraker, performance and service problems |
 
@@ -48,7 +48,9 @@ For replays the decision engine runs on the **recording's clock**, so the 10× r
 
 ## Install
 
-### Target setup — Raspberry Pi with a CSI camera (recommended)
+The Hefest printer has no separate Raspberry Pi: the monitor is installed on the BTT Pi, see [Running on the BTT Pi itself](#running-on-the-btt-pi-itself). The setup below is the one the monitor was designed for.
+
+### Separate Raspberry Pi with a CSI camera (the original target)
 
 ```
 CSI camera ──ribbon──► Raspberry Pi (Hercules AI + dashboard) ──LAN──► BTT Pi (Moonraker → Klipper)
@@ -96,7 +98,41 @@ These results come from simulated degradations of another printer's footage. Rec
 
 ### Running on the BTT Pi itself
 
-Not recommended and **not measured**. The BTT Pi runs Klipper, has no CSI port, and its 1 GB RAM is shared with Klipper.
+This is how the monitor runs on the Hefest printer since 01.12.2026. There is no separate Raspberry Pi: Hercules is installed on the BTT Pi v1.2 (`~/3d-project/ai`, service `hercules`, dashboard on port 8090), next to Klipper, with the Creality Nebula camera on a USB port of the BTT Pi. The board has 4 Cortex-A53 cores and 969 MB of RAM, shared with Klipper, so the monitor is limited:
+
+| Setting | Raspberry Pi preset | BTT Pi | Why |
+| :--- | :--- | :--- | :--- |
+| `moonraker.url` | `http://<btt-pi-ip>:7125` | `http://127.0.0.1:7125` | same board |
+| `detector.threads` | 3 | **2** | two cores stay free for Klipper |
+| `actions.pause_policy` | `auto` | **`confirm`** | for the first supervised live tests |
+| systemd drop-in | none | `CPUQuota=200%`, `Nice=15`, `MemoryHigh=500M`, `MemoryMax=600M`, `OOMScoreAdjust=800` | the unit's `MemoryMax=1500M` is more than the board has; with the drop-in the kernel stops Hercules before Klipper |
+
+`tta_flip = true` and `interval_s = 12` are unchanged. The settings are in [`config/hercules.btt-pi.toml`](config/hercules.btt-pi.toml), the limits in [`deploy/10-btt-pi-limits.conf`](deploy/10-btt-pi-limits.conf):
+
+```bash
+./deploy/install.sh
+cp config/hercules.btt-pi.toml config/hercules.local.toml
+sudo mkdir -p /etc/systemd/system/hercules.service.d
+sudo cp deploy/10-btt-pi-limits.conf /etc/systemd/system/hercules.service.d/
+sudo systemctl daemon-reload && sudo systemctl restart hercules
+```
+The INT8 model is built on a PC and copied, as for a Raspberry Pi (above).
+
+**Measured on the BTT Pi** ([`docs/results/benchmark_btt-pi.json`](docs/results/benchmark_btt-pi.json)). One network pass without TTA, median / p95:
+
+| Model | 1 thread | 2 threads | 3 threads | 4 threads | Process RAM | Load time |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| FP32 | 7.90 / 8.15 s | 4.21 / 4.37 s | 2.96 / 3.23 s | 2.47 / 3.54 s | 389 MB | 9.2–9.7 s |
+| INT8 (QDQ) | 4.45 / 4.74 s | 2.51 / 3.21 s | 2.20 / 2.95 s | 1.86 / 3.03 s | 294 MB | 1.3 s |
+| OpenCV DNN, FP32 | — | — | — | 5.43 / 7.04 s | 350 MB | 11.4 s |
+
+- **The configuration in use** (INT8, 2 threads, TTA on): a full analysis took 4.86 s median, 4.87 s p95 and 4.92 s at most over 13 frames, with the process at 280 MB. That is well inside the 12 s interval.
+- **Sustained load** (the benchmark's default: FP32, 4 threads, no TTA): 18 % of the machine at a 12 s interval, 27 % at 6 s, 45 % at 3 s; peak process RAM 352 MB.
+- **Resolution makes no difference:** 640×360, 1280×720 and 1920×1080 gave 2.50, 2.52 and 2.50 s per step.
+- **Temperature:** 58–59 °C under full load, 42–45 °C idle. Throttling was not measured: `vcgencmd` does not exist on this board.
+- **Tests on the BTT Pi:** 59 passed, 5 skipped (the FP32 model was not on the board at the time).
+
+**Not measured yet:** Klipper's timing while the monitor analyses during a real print. Watch for `Timer too close` and other MCU errors on the first print; the fallback is `interval_s = 20` or `threads = 1`. Also still to do: mount and aim the camera, draw the region of interest, save the empty-bed reference, and run the supervised live tests.
 
 ## Configuration
 
@@ -146,4 +182,4 @@ The suite covers camera sources (including disconnect and reconnect), frame vali
 
 ## Licences
 
-Our code in `ai/` is published as part of this repository. The detector weights belong to the **Obico** project (AGPL-3.0). They are downloaded at install time and not stored in this repository. If you distribute a modified network service built on them, the AGPL obligations apply; see [RESEARCH § licences](docs/RESEARCH.md#licences). The evaluation frames are CC-BY-4.0 (Zenodo record 18628777) and are also downloaded on demand, not redistributed.
+Our code in `ai/` is published as part of this repository. The detector weights belong to the **Obico** project (AGPL-3.0). They are downloaded at install time and not stored in this repository. If you distribute a modified network service built on them, the AGPL obligations apply; see [RESEARCH § licences](docs/RESEARCH.md#5-licences). The evaluation frames are CC-BY-4.0 (Zenodo record 18628777) and are also downloaded on demand, not redistributed.

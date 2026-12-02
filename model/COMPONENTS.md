@@ -48,9 +48,9 @@ Confidence: **clear** = plainly visible; **partial** = visible but size/position
 | GT2 belts, 6 mm, white | P1, P2, P4, P5 | `belts_gt2`, `belts_gt2_teeth` (GLB only) | Clear. Along X one run passes close in front of the rail (14.9 mm from its centre line) and one close behind it (18.5 mm), as the Hefest head expects; their top edge is level with the top of the rail. Along Y two runs per side, inboard of the rail (45 and 57 mm from the side, measured on P2). |
 | Front corner idlers on white printed blocks | P1, P2 | `front_corner_idler_*`, `front_idler_block_*` | Partial. |
 | X/Y stepper motors at the rear corners | P2 (right rear, dark block) | `xy_motor_*`, `xy_motor_pulley_*` | Inferred — bodies assumed NEMA17 hanging under the top plate. |
-| Endstop microswitch at the rear of the right rail | P2 | `y_endstop_switch` | Partial. No X endstop could be identified. |
+| Endstop microswitch at the rear of the right rail | P2 | `y_endstop_switch` | Partial. This is the Y endstop (homes to the rear). There is no X switch: X homes sensorless. A second microswitch sits at the bottom of Z travel and is used as a safety stop only; it is not modelled. See [`klipper/README.md`](../klipper/README.md#2-motion). |
 
-The project document calls the machine CoreXY. The photos show two belt runs flanking the X rail in one plane
+The machine is an H-bot (stated by the team; an earlier project document called it CoreXY). The photos show two belt runs flanking the X rail in one plane
 and two idlers on each X-end; the rear run is clamped in the head and the front run passes freely through it.
 The model draws each run as a straight belt between its pulleys, in one plane, to show where the belts are.
 

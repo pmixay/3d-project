@@ -1,0 +1,80 @@
+# Hercules AI print monitor - the settings in use on the Hefest printer since 01.12.2026: Hercules runs on
+# the BTT Pi v1.2 itself (Allwinner H616, 4 cores, 969 MB RAM), next to Klipper, with the Creality Nebula
+# camera on its USB port. Copy to config/hercules.local.toml and install deploy/10-btt-pi-limits.conf.
+# Differences from hercules.rpi.toml: moonraker.url (same board), detector.threads = 2 (two cores stay
+# free for Klipper), actions.pause_policy = "confirm" (first supervised live tests).
+# Model: INT8. Measured on this board: a full analysis (INT8, 2 threads, TTA on) takes 4.86 s median,
+# process 280 MB (docs/results/benchmark_btt-pi.json, README "Running on the BTT Pi itself").
+# Keys and environment overrides are documented in config/hercules.toml.
+
+state_dir = "state"
+log_level = "INFO"
+
+[camera]
+source = "auto"              # USB webcam (e.g. Creality Nebula) if plugged in, else the CSI ribbon camera;
+                             # or force one: "/dev/video0", "csi", "csi:1"
+width = 1280
+height = 720
+fps = 5                      # analysis needs a frame every few seconds; fewer frames = less CPU
+average_frames = 1           # 4 for a noisy module in dim light (docs/EVALUATION.md, cheap cameras)
+
+[detector]
+model_path = "models/obico-failure-int8-qdq.onnx"   # built on a PC: tools/build_int8.sh
+model_url = ""                                      # not downloadable: built locally
+model_sha256 = ""
+fallback_model_path = "models/obico-failure-5a6b1be1fa.onnx"   # used until the INT8 file is copied
+backend = "onnxruntime"
+providers = "cpu"
+threads = 2                  # BTT Pi also runs Klipper: leave 2 of 4 cores free
+box_threshold = 0.08
+tta_flip = true              # also score the mirrored frame: 70x fewer false-positive frames, 0-13 s
+                             # earlier alerts (EVALUATION section 13); 2x inference - set false if a slow
+                             # host cannot finish an analysis within interval_s
+
+[pipeline]
+interval_s = 12.0            # measured: 12 s detects as fast as every frame (EVALUATION sections 3 and 7)
+monitor_when = "printing"
+roi = [0.0, 0.0, 1.0, 1.0]
+roi_mode = "crop"            # only the ROI goes to the network: draw the ROI around the bed (EVALUATION 5c)
+ignore_zones = []
+skip_duplicates = true
+skip_blurred = true
+
+[decision]
+ewm_tau_s = 60.0
+warn_threshold = 0.38
+critical_factor = 1.75
+min_positive_frames = 3
+warmup_s = 60.0
+
+[start_check]
+# Before every print: is the bed clear? Save the empty-bed reference once in the dashboard
+# ("Bed is clear: save reference", head homed). Leftover spaghetti always blocks (pauses);
+# other objects warn until objects_action = "block" (after a few clean starts on your printer).
+enabled = true
+spaghetti_p = 1.5            # clear beds scored <= 0.63, leftover nests 4.7-7.7 (EVALUATION section 10)
+objects_action = "warn"      # warn | block
+min_object_frac = 0.004      # smallest object as a share of the ROI
+
+[growth]
+# Nozzle clog / filament out: the head moves but the print stops growing (EVALUATION section 11).
+enabled = true
+growth_threshold = 0.44      # relative growth; normal printing stays above 0.63, clogs drop to ~0.05
+alert_after_s = 180.0
+
+[actions]
+pause_policy = "confirm"     # first supervised live tests (handoff rule); back to auto only with the user
+gcode_notify = true
+notify_gcode = "M117 {text}"
+
+[moonraker]
+url = "http://127.0.0.1:7125"     # Moonraker on this same board (BTT Pi)
+api_key = ""
+poll_interval_s = 2.0
+
+[web]
+host = "0.0.0.0"
+port = 8090
+auth_token = ""
+stream_fps = 2.0             # live view encoding costs CPU on a Pi
+stream_width = 640

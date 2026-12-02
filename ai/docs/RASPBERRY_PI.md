@@ -1,6 +1,8 @@
 # Running Hercules AI on a Raspberry Pi with a CSI camera
 
-Target setup: a **Raspberry Pi** runs the AI monitor with a **CSI ribbon camera** (the small board camera with an M12 lens and a flat cable). The **BTT Pi** keeps running Klipper and Moonraker. The two talk over the LAN.
+> **On the Hefest printer this setup is not in use.** There is no separate Raspberry Pi: since 01.12.2026 the monitor runs on the BTT Pi itself, with the Creality Nebula USB camera. The settings and the measured load are in the [README](../README.md#running-on-the-btt-pi-itself). This page describes the setup the monitor was designed for, and it still works.
+
+The original target setup: a **Raspberry Pi** runs the AI monitor with a **CSI ribbon camera** (the small board camera with an M12 lens and a flat cable). The **BTT Pi** keeps running Klipper and Moonraker. The two talk over the LAN.
 
 ```
 CSI camera ──ribbon──► Raspberry Pi (Hercules AI, dashboard :8090) ──LAN──► BTT Pi (Moonraker :7125 → Klipper)
@@ -35,7 +37,7 @@ Why not plug the camera into the BTT Pi: it has **no CSI connector**. Its listed
 
 ## 2b. Using the Creality Nebula Camera (USB) instead
 
-The team also has a **Creality Nebula Camera, model NC01** (USB, 5 V / 0.5 A, 1080p, IR night vision). It plugs into any USB port of the Raspberry Pi: no ribbon cable, no `rpicam` tools. With `camera.source = "auto"` (the default) Hercules uses it automatically when it is plugged in, and the ribbon camera otherwise. It is **not yet confirmed** to work as a standard Linux webcam (public reports conflict), so check once:
+The team also has a **Creality Nebula Camera, model NC01** (USB, 5 V / 0.5 A, 1080p, IR night vision). It plugs into any USB port of the Raspberry Pi: no ribbon cable, no `rpicam` tools. With `camera.source = "auto"` (the default) Hercules uses it automatically when it is plugged in, and the ribbon camera otherwise. **Confirmed on 01–02.12.2026 on the BTT Pi:** it is a standard UVC webcam with MJPEG up to 1920×1080 at 30 fps ([RESEARCH § 4](RESEARCH.md#4-camera-creality-nebula-camera-model-nc01--works-uvc-mjpg-up-to-1080p30)). On a new host, check once:
 
 ```bash
 v4l2-ctl --list-devices                      # sudo apt install v4l-utils; Nebula should appear with a /dev/videoN
@@ -112,7 +114,7 @@ On the BTT Pi, allow the Raspberry Pi to use Moonraker. In `moonraker.conf`, und
 
 ## 5. Measure the Pi: this has not been done yet
 
-Every performance number in EVALUATION was measured on an x86 VM. **No Raspberry Pi has been measured.** Do this once the Pi is set up:
+The performance numbers in EVALUATION were measured on an x86 VM, and since 01.12.2026 on the BTT Pi ([README](../README.md#running-on-the-btt-pi-itself)). **No Raspberry Pi has been measured.** Do this once a Pi is set up:
 
 ```bash
 sudo systemctl stop hercules                      # free the camera and the CPU for the benchmark
