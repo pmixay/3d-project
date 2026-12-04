@@ -81,6 +81,7 @@ def _open(source, rotate=0):
     cfg.camera.source = source
     cfg.camera.rotate = rotate
     cfg.camera.replay_speed = 0
+    config_mod.validate(cfg)
     from .camera import Camera
     cam = Camera(cfg.camera)
     cam.start()
@@ -145,13 +146,15 @@ def main(argv=None) -> int:
     c.add_argument("--source", required=True)
     c.add_argument("--seconds", type=float, default=5)
     c.add_argument("--save", help="save the last frame to this JPEG")
-    c.add_argument("--rotate", type=int, default=0, help="rotate frames clockwise (0, 90, 180, 270)")
+    c.add_argument("--rotate", type=int, default=0, choices=(0, 90, 180, 270),
+                   help="rotate frames clockwise (0, 90, 180, 270)")
     r = sub.add_parser("record", help="record frames for the team's own dataset")
     r.add_argument("--source", required=True)
     r.add_argument("--out", required=True)
     r.add_argument("--interval", type=float, default=2.0)
     r.add_argument("--duration", type=float, default=0, help="seconds, 0 = until Ctrl+C")
-    r.add_argument("--rotate", type=int, default=0, help="rotate frames clockwise (0, 90, 180, 270)")
+    r.add_argument("--rotate", type=int, default=0, choices=(0, 90, 180, 270),
+                   help="rotate frames clockwise (0, 90, 180, 270)")
     a = ap.parse_args(argv)
     return {"run": cmd_run, "download-model": cmd_download, "check-camera": cmd_check_camera,
             "record": cmd_record}[a.cmd](a)

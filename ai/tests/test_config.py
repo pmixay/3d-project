@@ -45,3 +45,18 @@ def test_invalid_file_value(tmp_path):
     toml.write_text("[pipeline]\nmonitor_when = 'sometimes'\n")
     with pytest.raises(ValueError):
         load(str(toml), env={})
+
+
+def test_camera_rotate_validation(tmp_path):
+    for angle in (0, 90, 180, 270):
+        cfg = load(None, env={"HERCULES_CAMERA__ROTATE": str(angle)}, use_overrides=False)
+        assert cfg.camera.rotate == angle
+    live = LiveConfig(load(None, env={"HERCULES_STATE_DIR": str(tmp_path)}, use_overrides=False))
+    live.update({"camera": {"rotate": 180}})
+    assert live.cfg.camera.rotate == 180
+    for bad in (45, -90, 360, 181):
+        with pytest.raises(ValueError, match="camera.rotate"):
+            load(None, env={"HERCULES_CAMERA__ROTATE": str(bad)}, use_overrides=False)
+        with pytest.raises(ValueError, match="camera.rotate"):
+            live.update({"camera": {"rotate": bad}})
+    assert live.cfg.camera.rotate == 180

@@ -246,6 +246,8 @@ def validate(cfg: Config) -> None:
         raise ValueError("decision thresholds invalid")
     if not 1 <= cfg.camera.average_frames <= 16:
         raise ValueError("camera.average_frames must be 1..16")
+    if cfg.camera.rotate not in (0, 90, 180, 270):
+        raise ValueError("camera.rotate must be 0, 90, 180 or 270")
     src = cfg.camera.source.strip()
     if src.startswith("csi:") and not src[4:].isdigit():
         raise ValueError("camera.source: use csi or csi:<camera number>")

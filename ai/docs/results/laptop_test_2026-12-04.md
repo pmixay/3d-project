@@ -9,11 +9,12 @@ Tested on Arch Linux (`likikikpa`, 8 logical cores, 15,797 MB RAM) with the Crea
 - **Tests (`pytest`):**
   - Before model download: `59 passed, 5 skipped` (`92.19 s`)
   - After model download: `61 passed, 3 skipped` (`76.87 s`)
-  - After `laptop-test` fixes (`tests/test_camera.py`, `tests/test_config.py`): `18 passed` (`5.40 s`)
+  - After `laptop-test` fixes + new unit tests (`tests/test_camera.py`, `tests/test_config.py`): `64 passed, 3 skipped` (`77.23 s`)
 - **System changes:** None (no `pacman` or `sudo` changes; ACL already granted `rw-` on `/dev/video4`).
 - **Branch `laptop-test` code changes:**
-  - `hercules/config.py`, `hercules/camera.py`, `hercules/__main__.py`: added `camera.rotate` (`0`/`90`/`180`/`270`) and `--rotate` CLI option (set to `180` in gitignored `config/hercules.local.toml`).
-  - `hercules/camera.py`: converted `/dev/videoN` to integer index `N` in `Camera._run_usb` because OpenCV 5.1.0's V4L2 backend rejects string paths (`backend is generally available but can't be used to capture by name`).
+  - `hercules/config.py`, `hercules/camera.py`, `hercules/__main__.py`: added validated `camera.rotate` (`0`/`90`/`180`/`270`) and `--rotate` CLI option (set to `180` in gitignored `config/hercules.local.toml`); documented in `config/hercules.toml`, `config/hercules.rpi.toml`, and `config/hercules.btt-pi.toml`.
+  - `hercules/camera.py`: resolved `/dev/videoN` and `/dev/v4l/by-id/...` symlinks via `os.path.realpath` to integer index `N` in `usb_device_arg` / `Camera._run_usb` because OpenCV 5.1.0's V4L2 backend rejects string paths (`backend is generally available but can't be used to capture by name`).
+  - `tests/test_camera.py`, `tests/test_config.py`: added unit tests for `camera.rotate` validation and frame rotation, `source_kind("/dev/v4l/...")`, and `usb_device_arg` symlink resolution.
 
 ## 2. Camera
 - **Device node:** `/dev/video4` (`/dev/video5` metadata) — `CCX2F3298` (`a108:2231`).

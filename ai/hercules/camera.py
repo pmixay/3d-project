@@ -167,7 +167,7 @@ class Camera:
     def _publish(self, img: np.ndarray, t_media=None, label="") -> None:
         if img is None or img.size == 0:
             return
-        rot = int(self.cfg.rotate) % 360
+        rot = self.cfg.rotate
         if rot == 90:
             img = cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE)
         elif rot == 180:
@@ -220,12 +220,7 @@ class Camera:
 
     def _run_usb(self) -> bool:
         src = self.source_in_use
-        if src.isdigit():
-            dev = int(src)
-        elif src.startswith("/dev/video") and src[10:].isdigit():
-            dev = int(src[10:])
-        else:
-            dev = src
+        dev = usb_device_arg(src)
         cap = cv2.VideoCapture(dev, cv2.CAP_V4L2) if os.name == "posix" else cv2.VideoCapture(dev)
         try:
             if not cap.isOpened():
@@ -445,13 +440,25 @@ def resolve_source(src: str, sys_root: str = "/sys/class/video4linux") -> str:
                   "and no Raspberry Pi CSI camera tools installed")
 
 
+def usb_device_arg(src: str) -> int | str:
+    """Resolve a USB camera source ('4', '/dev/video4', or a /dev/v4l/by-id/... symlink)
+    to its integer V4L2 index when possible (OpenCV 5's V4L2 backend rejects string paths)."""
+    s = src.strip()
+    if s.isdigit():
+        return int(s)
+    real = os.path.realpath(s)
+    if real.startswith("/dev/video") and real[10:].isdigit():
+        return int(real[10:])
+    return s
+
+
 def source_kind(src: str) -> str:
     s = src.strip()
     if s == "auto":
         return "auto"
     if s == "csi" or s.startswith("csi:"):
         return "csi"
-    if s.isdigit() or s.startswith("/dev/video"):
+    if s.isdigit() or s.startswith(("/dev/video", "/dev/v4l/")):
         return "usb"
     if s.startswith(("http://", "https://")):
         return "http"
