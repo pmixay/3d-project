@@ -63,7 +63,7 @@ Team name: **«Печатники»**. Captain: Курышев Андрей Ва
 6. **Belts:** the GT2 belts on X and Y are replaced with new ones.
 7. **Bed probe and nozzle cleaning:** BIQU MicroProbe V2 and silicone wiper brushes.
 8. **Camera:** Creality Nebula Camera (model NC01) for machine-learning defect detection — see section 4.3.
-9. **Filament runout sensor:** a switch sensor on the `E0DET` port of the mainboard; it pauses the print when the filament runs out.
+9. **Filament sensor:** today a switch sensor on the `E0DET` port of the mainboard; it pauses the print when the filament runs out. Its replacement is designed in [`filament_sensor/`](filament_sensor/): the same switch plus an encoder wheel, which also catches a stuck filament, a clogged nozzle and an extruder that does not feed. Not built yet.
 
 Standoffs for the toolhead board are not bought: a team member already has them.
 
@@ -146,7 +146,7 @@ A toolhead board with a single cable is the industry-standard architecture (Bamb
 - **Kinematics and homing.** The machine is an H-bot; Klipper drives it with `kinematics: corexy`, the same equations. An H-bot gantry racks under acceleration, so the starting limits are `max_velocity: 200` and `max_accel: 3000`, to be raised after input shaper calibration. X has no switch and homes sensorless (TMC2209 StallGuard); Y homes on the microswitch at the rear of the right rail; Z homes with the MicroProbe over the bed centre, and the microswitch at the bottom of Z travel is a safety stop only.
 - **Fans.** The 5015 part blower is on `FAN0` of the toolhead board and the 3010 heatsink fan on `FAN1`, both 2-pin, with the `VFAN` jumpers on VIN. Without a tachometer a stalled heatsink fan is not detected; moving the 3010 to the 3-pin `FAN2` port brings that back.
 - **LED strips.** Two strips on `FAN0` and `FAN1` of the SKR 3 EZ, with the V-FAN jumper on VIN (24 V). Keep each strip under about 1 A.
-- **Filament runout sensor.** On `E0DET` of the SKR 3 EZ (+5V, GND, signal on PC2).
+- **Filament runout sensor.** On `E0DET` of the SKR 3 EZ (+5V, GND, signal on PC2). The v2 sensor ([`filament_sensor/`](filament_sensor/)) keeps this port for its switch and adds an encoder on `E1DET` (PA0), read by the `[flow_guard]` module in [`klipper/extras/`](klipper/extras/).
 - **Heated bed.** The stock Hercules ran on 12 V. If the bed heater is the stock 12 V one, at 24 V it draws twice the current and four times the power: measure its resistance before the first heat-up. Until then the config limits it to `max_power: 0.25`.
 - **Config and firmware.** The files from the machine are in [`klipper/`](klipper/README.md): `printer.cfg`, `moonraker.conf`, the BTT Pi system changes and the three firmware builds.
 - **Accelerometer orientation.** Set `axes_map` in the `[lis2dw]` section to match how the toolhead board is actually mounted.
@@ -185,7 +185,7 @@ Creality lists it only for its own printers and pads, and public reports on gene
 4. Check the motor directions and the lead of the Z screw (the config assumes 8 mm per turn).
 5. PID for the hotend (240 °C) and the bed (70 °C).
 6. Input shaper, extruder steps, pressure advance.
-7. Check the polarity of the filament runout sensor with the real sensor.
+7. Check the polarity of the filament runout sensor with the real sensor; print and assemble the v2 sensor ([manual, in Russian](filament_sensor/Hefest_filament_sensor_v2_assembly_RU.pdf)) and test it on the machine.
 8. Replace the SD card of the BTT Pi with a branded A1/A2 card, and always shut the Pi down from Fluidd before cutting the power.
 
 **Before the orders arrive (November 22–24):**

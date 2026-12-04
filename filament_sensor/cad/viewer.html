@@ -1,0 +1,43 @@
+<!doctype html><html><body style="margin:0;background:#ffffff;overflow:hidden">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Renders the scenes written by render.py: coloured STL parts with outlined edges on a white background.
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
+r.setPixelRatio(2); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const loader = new STLLoader(); const cache = {};
+async function geo(file) { if (!cache[file]) { const g = await loader.loadAsync('/stl/' + file); g.computeVertexNormals(); cache[file] = g; } return cache[file]; }
+window.draw = async (sc) => {
+  r.setSize(sc.size[0], sc.size[1]);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xffffff);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8bcc4, 1.15));
+  const c = sc.camera;
+  const key = new THREE.DirectionalLight(0xffffff, 1.9); key.position.set(c.target[0] - 90, c.target[1] - 140, c.target[2] + 260);
+  key.target.position.set(...c.target); key.castShadow = true; key.shadow.mapSize.set(4096, 4096);
+  Object.assign(key.shadow.camera, { left: -160, right: 160, top: 160, bottom: -160, near: 10, far: 700 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.3;
+  const fill = new THREE.DirectionalLight(0xffffff, 0.7); fill.position.set(c.pos[0], c.pos[1], c.pos[2]); fill.target.position.set(...c.target);
+  scene.add(key, key.target, fill, fill.target);
+  for (const p of sc.parts) {
+    const g = await geo(p.file);
+    const m = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.metal ? 0.35 : 0.7, metalness: p.metal ? 0.55 : 0.0,
+      transparent: p.opacity < 1, opacity: p.opacity, depthWrite: p.opacity >= 1, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(g, m); mesh.position.set(...p.offset); mesh.castShadow = p.opacity >= 1; mesh.receiveShadow = true; scene.add(mesh);
+    if (p.edges) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 28), new THREE.LineBasicMaterial({ color: p.edgeColor || 0x20242a, transparent: true, opacity: p.opacity < 1 ? 0.35 : 0.8 }));
+      e.position.set(...p.offset); scene.add(e); }
+  }
+  if (sc.ground !== null && sc.ground !== undefined) { const gm = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.ShadowMaterial({ opacity: 0.16 }));
+    gm.position.set(0, 0, sc.ground); gm.receiveShadow = true; scene.add(gm); }
+  const a = sc.size[0] / sc.size[1];
+  let cam;
+  if (c.ortho) { const h = c.ortho; cam = new THREE.OrthographicCamera(-h * a / 2, h * a / 2, h / 2, -h / 2, 1, 3000); }
+  else cam = new THREE.PerspectiveCamera(c.fov || 24, a, 5, 5000);
+  cam.up.set(...(c.up || [0, 0, 1])); cam.position.set(...c.pos); cam.lookAt(...c.target); cam.updateProjectionMatrix();
+  r.render(scene, cam);
+  // project the labelled points so that render.mjs can report where they land in the picture
+  const out = {}; for (const [k, v] of Object.entries(sc.points || {})) { const p = new THREE.Vector3(...v).project(cam); out[k] = [(p.x + 1) / 2 * sc.size[0], (1 - p.y) / 2 * sc.size[1]]; }
+  return out;
+};
+window.ready = true;
+</script></body></html>
