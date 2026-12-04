@@ -33,6 +33,7 @@ class CameraCfg:
     height: int = 720
     fps: int = 15
     fourcc: str = "MJPG"          # USB cameras deliver 720p/1080p at full rate only as MJPG
+    rotate: int = 0               # 0, 90, 180, or 270 degrees clockwise
     average_frames: int = 1       # >1: average the last N frames before analysis (noisy/cheap cameras)
     snapshot_interval_s: float = 1.0
     replay_speed: float = 1.0     # files only: 1.0 = real time, 4.0 = 4x faster
@@ -180,7 +181,7 @@ class Config:
 
 
 RUNTIME_EDITABLE = {
-    "camera": {"source", "width", "height", "fps", "replay_speed", "loop", "average_frames"},
+    "camera": {"source", "width", "height", "fps", "rotate", "replay_speed", "loop", "average_frames"},
     "detector": {"box_threshold"},
     "pipeline": {"interval_s", "monitor_when", "roi", "roi_mode", "ignore_zones",
                  "skip_duplicates", "skip_blurred"},

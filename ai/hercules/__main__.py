@@ -76,9 +76,10 @@ def cmd_download(a) -> int:
     return 0
 
 
-def _open(source):
+def _open(source, rotate=0):
     cfg = config_mod.load(None, use_overrides=False)
     cfg.camera.source = source
+    cfg.camera.rotate = rotate
     cfg.camera.replay_speed = 0
     from .camera import Camera
     cam = Camera(cfg.camera)
@@ -87,7 +88,7 @@ def _open(source):
 
 
 def cmd_check_camera(a) -> int:
-    cam = _open(a.source)
+    cam = _open(a.source, a.rotate)
     t0 = time.time()
     while time.time() - t0 < a.seconds:
         time.sleep(0.5)
@@ -105,7 +106,7 @@ def cmd_check_camera(a) -> int:
 def cmd_record(a) -> int:
     """Record a session for the team's own dataset: JPEG frames + frames.csv."""
     import cv2
-    cam = _open(a.source)
+    cam = _open(a.source, a.rotate)
     os.makedirs(a.out, exist_ok=True)
     meta = open(os.path.join(a.out, "frames.csv"), "w", newline="")
     w = csv.writer(meta)
@@ -144,11 +145,13 @@ def main(argv=None) -> int:
     c.add_argument("--source", required=True)
     c.add_argument("--seconds", type=float, default=5)
     c.add_argument("--save", help="save the last frame to this JPEG")
+    c.add_argument("--rotate", type=int, default=0, help="rotate frames clockwise (0, 90, 180, 270)")
     r = sub.add_parser("record", help="record frames for the team's own dataset")
     r.add_argument("--source", required=True)
     r.add_argument("--out", required=True)
     r.add_argument("--interval", type=float, default=2.0)
     r.add_argument("--duration", type=float, default=0, help="seconds, 0 = until Ctrl+C")
+    r.add_argument("--rotate", type=int, default=0, help="rotate frames clockwise (0, 90, 180, 270)")
     a = ap.parse_args(argv)
     return {"run": cmd_run, "download-model": cmd_download, "check-camera": cmd_check_camera,
             "record": cmd_record}[a.cmd](a)

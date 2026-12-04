@@ -167,6 +167,13 @@ class Camera:
     def _publish(self, img: np.ndarray, t_media=None, label="") -> None:
         if img is None or img.size == 0:
             return
+        rot = int(self.cfg.rotate) % 360
+        if rot == 90:
+            img = cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE)
+        elif rot == 180:
+            img = cv2.rotate(img, cv2.ROTATE_180)
+        elif rot == 270:
+            img = cv2.rotate(img, cv2.ROTATE_90_COUNTERCLOCKWISE)
         now = time.time()
         if self.last_frame_wall:
             dt = now - self.last_frame_wall
@@ -213,7 +220,12 @@ class Camera:
 
     def _run_usb(self) -> bool:
         src = self.source_in_use
-        dev = int(src) if src.isdigit() else src
+        if src.isdigit():
+            dev = int(src)
+        elif src.startswith("/dev/video") and src[10:].isdigit():
+            dev = int(src[10:])
+        else:
+            dev = src
         cap = cv2.VideoCapture(dev, cv2.CAP_V4L2) if os.name == "posix" else cv2.VideoCapture(dev)
         try:
             if not cap.isOpened():
