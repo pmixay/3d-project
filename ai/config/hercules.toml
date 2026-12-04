@@ -15,6 +15,7 @@ source = "auto"              # first USB webcam (Creality Nebula, C270 ...), els
 width = 1280
 height = 720
 fps = 15
+rotate = 0                   # 0, 90, 180 or 270 degrees clockwise; after changing, save the empty-bed reference again
 snapshot_interval_s = 1.0
 replay_speed = 1.0
 loop = false

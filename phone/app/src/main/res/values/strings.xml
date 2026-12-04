@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Hefest</string>
+
+    <!-- Common -->
+    <string name="camera">Camera</string>
+    <string name="settings">Settings</string>
+    <string name="files">Files</string>
+    <string name="refresh">Refresh</string>
+    <string name="cancel">Cancel</string>
+    <string name="set">Set</string>
+    <string name="off">Off</string>
+    <string name="state">State</string>
+    <string name="err_generic">Something went wrong. Check the connection.</string>
+    <string name="unit_h">h</string>
+    <string name="unit_min">min</string>
+    <string name="unit_s">s</string>
+
+    <!-- Printer state -->
+    <string name="state_connecting">Connecting</string>
+    <string name="state_offline">Offline</string>
+    <string name="state_error">Error</string>
+    <string name="state_starting">Starting</string>
+    <string name="state_klipper_off">Klipper stopped</string>
+    <string name="state_printing">Printing</string>
+    <string name="state_paused">Paused</string>
+    <string name="state_online">Ready</string>
+
+    <!-- Home -->
+    <string name="nozzle_short">Nozzle</string>
+    <string name="bed_short">Bed</string>
+    <string name="controls">Controls</string>
+    <string name="electronics">Electronics</string>
+    <string name="offline_title">Printer not reachable</string>
+    <string name="offline_body">No answer from %1$s. Is the printer on and your phone on the same Wi-Fi?</string>
+    <string name="check_address">Check address</string>
+    <string name="klipper_not_ready">Klipper is not ready</string>
+    <string name="restart_firmware">Restart firmware</string>
+    <string name="elapsed">Elapsed</string>
+    <string name="left">Left</string>
+    <string name="speed">Speed</string>
+    <string name="estimating">Estimating</string>
+    <string name="layer_of">Layer %1$d of %2$d</string>
+    <string name="resume">Resume</string>
+    <string name="pause">Pause</string>
+    <string name="stop">Stop</string>
+    <string name="ready_title">Ready to print</string>
+    <string name="ready_body">Pick a file stored on the printer to start.</string>
+    <string name="choose_file">Choose file</string>
+    <string name="last_done">Last print finished: %1$s</string>
+    <string name="last_cancelled">Last print stopped: %1$s</string>
+    <string name="last_failed">Last print failed: %1$s</string>
+    <string name="stop_title">Stop this print?</string>
+    <string name="stop_body">The print is cancelled and cannot be resumed.</string>
+    <string name="stop_print">Stop print</string>
+    <string name="keep_printing">Keep printing</string>
+    <string name="live">Live</string>
+    <string name="fps">%1$s fps</string>
+    <string name="cam_server_off">Camera is offline</string>
+    <string name="cam_server_off_body">No answer from the camera server on port %1$d. Check that the Hercules service is running.</string>
+    <string name="cam_unavailable">No picture</string>
+    <string name="nozzle_extruder">Nozzle</string>
+    <string name="heatbed">Heatbed</string>
+    <string name="part_fan">Part fan</string>
+    <string name="light">Light</string>
+    <string name="motion">Motion</string>
+    <string name="not_homed">Not homed</string>
+    <string name="filament">Filament</string>
+    <string name="sensor_missing">No sensor</string>
+    <string name="sensor_off">Sensor off</string>
+    <string name="filament_loaded">Loaded</string>
+    <string name="filament_empty">Runout</string>
+    <string name="speed_quiet">Quiet</string>
+    <string name="speed_normal">Normal</string>
+    <string name="speed_fast">Fast</string>
+    <string name="speed_max">Max</string>
+    <string name="speed_custom">%1$d%%</string>
+    <string name="no_board_temps">No board sensors reported</string>
+    <string name="hotend_fan">Hotend fan</string>
+    <string name="board_toolhead">Toolhead board</string>
+    <string name="board_toolhead_driver">Toolhead driver</string>
+    <string name="board_main">Main board</string>
+    <string name="board_host">Host computer</string>
+
+    <!-- AI guard -->
+    <string name="ai_guard">AI guard</string>
+    <string name="guard_unreachable">AI guard not reachable</string>
+    <string name="guard_off">Guard is off</string>
+    <string name="guard_alert">Possible failure</string>
+    <string name="guard_suspicious">Looks unusual</string>
+    <string name="guard_no_camera">Camera problem</string>
+    <string name="guard_watching">Print looks good</string>
+    <string name="guard_waiting">Waiting for a print</string>
+    <string name="guard_intro">Watches the camera while you print and pauses the printer when something goes wrong.</string>
+    <string name="risk_score">Risk %1$s, alert at %2$s</string>
+    <string name="cam_ok">Online, %1$s fps</string>
+    <string name="when_it_acts">On a failure</string>
+    <string name="policy_auto">Pauses the print</string>
+    <string name="policy_confirm">Asks you first</string>
+    <string name="policy_notify">Only tells you</string>
+    <string name="print_growth">Print growth</string>
+    <string name="warming_up">Learning this print</string>
+    <string name="start_check">Start check</string>
+    <string name="start_check_intro">Before each print the camera checks that the bed is empty and clean.</string>
+    <string name="check_pass">Bed is clear</string>
+    <string name="check_warn">Check the bed</string>
+    <string name="check_fail">Bed is not clear</string>
+    <string name="references_n">Empty bed photos saved: %1$d</string>
+    <string name="check_now">Check now</string>
+    <string name="bed_is_clear">Bed is clear</string>
+    <string name="bed_is_clear_note">Tap when the bed is empty. The guard learns what a clean bed looks like.</string>
+    <string name="incidents">Incidents</string>
+    <string name="no_incidents">Nothing caught so far.</string>
+    <string name="cat_failure">Print failure</string>
+    <string name="cat_camera_offline">Camera offline</string>
+    <string name="cat_camera_frozen">Camera frozen</string>
+    <string name="cat_camera_obstructed">Camera blocked</string>
+    <string name="cat_bad_lighting">Too dark</string>
+    <string name="cat_start_check">Bed not clear at start</string>
+    <string name="cat_no_extrusion">No extrusion</string>
+    <string name="inc_critical">Critical</string>
+    <string name="inc_open">Open</string>
+    <string name="inc_dismissed">Dismissed</string>
+    <string name="inc_closed">Closed</string>
+    <string name="inc_paused">The guard paused the print.</string>
+    <string name="inc_waiting">Waiting for you to decide.</string>
+    <string name="pause_print">Pause print</string>
+    <string name="false_alarm">False alarm</string>
+
+    <!-- Control sheets -->
+    <string name="target_temp">Target</string>
+    <string name="max_temp">Up to %1$d °C</string>
+    <string name="head_name">Hefest toolhead</string>
+    <string name="head_desc">EBB42 board, direct drive extruder</string>
+    <string name="extruder">Extruder</string>
+    <string name="heat_first">Heat the nozzle to %1$d °C first</string>
+    <string name="not_while_printing">Not available while printing</string>
+    <string name="retract">Retract</string>
+    <string name="extrude">Extrude</string>
+    <string name="extrude_step">%1$d mm per tap</string>
+    <string name="bed_note">PLA 60 °C, PETG 75 °C, ABS 95 °C</string>
+    <string name="brightness">Brightness</string>
+    <string name="light_note">Light helps the AI guard see the print.</string>
+    <string name="step">Step</string>
+    <string name="home_first">Home the axes before moving</string>
+    <string name="home_all">Home all</string>
+    <string name="motors_off">Motors off</string>
+    <string name="position_is">X %1$s&#160;&#160;&#160;Y %2$s&#160;&#160;&#160;Z %3$s</string>
+    <string name="emergency_stop">Emergency stop</string>
+    <string name="estop_title">Emergency stop?</string>
+    <string name="estop_body">Heaters and motors shut off at once. Klipper needs a firmware restart afterwards.</string>
+
+    <!-- Camera -->
+    <string name="photo_saved">Saved to Pictures</string>
+    <string name="photo_failed">Could not save the photo</string>
+    <string name="view_ai">AI view</string>
+    <string name="view_raw">Plain</string>
+    <string name="view_ai_note">Shows what the guard sees, with its markings.</string>
+    <string name="view_raw_note">The plain camera picture, refreshed often.</string>
+    <string name="light_off">Light off</string>
+    <string name="light_on">Light on</string>
+    <string name="save_photo">Save photo</string>
+    <string name="reset_zoom">Reset zoom</string>
+
+    <!-- Files -->
+    <string name="no_files">No files on the printer</string>
+    <string name="no_files_body">Upload G-code from your slicer to print it from here.</string>
+    <string name="est_time">Time: %1$s</string>
+    <string name="filament_m">Filament: %1$s m</string>
+    <string name="busy_cant_start">The printer is busy. Finish or stop the current print first.</string>
+    <string name="start_note">Make sure the bed is empty before you start.</string>
+    <string name="print">Print</string>
+
+    <!-- Settings -->
+    <string name="connect_title">Connect printer</string>
+    <string name="connect_intro">Hefest talks to Klipper on your home Wi-Fi. Enter the printer address or let the app find it.</string>
+    <string name="printer_on_network">Printer on the network</string>
+    <string name="address">Address</string>
+    <string name="find_on_wifi">Find on my Wi-Fi</string>
+    <string name="scanning">Searching %1$d%%</string>
+    <string name="scan_none">No printer found. Enter the address by hand.</string>
+    <string name="klipper_found">Klipper</string>
+    <string name="details">Details</string>
+    <string name="printer_name">Printer name</string>
+    <string name="port_klipper">Klipper port</string>
+    <string name="port_camera">Camera port</string>
+    <string name="camera_token">Camera token</string>
+    <string name="camera_token_note">Only if the camera server asks for one</string>
+    <string name="save_connect">Save and connect</string>
+    <string name="save_note">The app checks the printer before saving.</string>
+    <string name="test_ok">Connected</string>
+    <string name="test_klipper_off">Connected, Klipper is not ready yet</string>
+    <string name="test_fail">No answer from this address</string>
+    <string name="about">About</string>
+    <string name="about_body">Hefest controls a Klipper printer through Moonraker and shows the Hercules AI camera. Everything stays on your local network.</string>
+
+    <!-- Messages -->
+    <string name="msg_paused">Print paused</string>
+    <string name="msg_resumed">Print resumed</string>
+    <string name="msg_cancelled">Print stopped</string>
+    <string name="msg_estop">Emergency stop sent</string>
+    <string name="msg_restarting">Restarting firmware</string>
+    <string name="msg_started">Print started</string>
+    <string name="msg_dismissed">Marked as false alarm</string>
+    <string name="msg_check_done">Bed checked</string>
+    <string name="msg_reference_saved">Empty bed saved</string>
+</resources>

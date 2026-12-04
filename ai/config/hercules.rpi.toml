@@ -14,6 +14,7 @@ source = "auto"              # USB webcam (e.g. Creality Nebula) if plugged in, 
 width = 1280
 height = 720
 fps = 5                      # analysis needs a frame every few seconds; fewer frames = less CPU
+rotate = 0                   # 0, 90, 180 or 270 degrees clockwise; after changing, save the empty-bed reference again
 average_frames = 1           # 4 for a noisy module in dim light (docs/EVALUATION.md, cheap cameras)
 
 [detector]

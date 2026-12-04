@@ -20,6 +20,7 @@ def wait(cond, timeout=10):
 def test_source_kind(tmp_path):
     assert source_kind("0") == "usb"
     assert source_kind("/dev/video2") == "usb"
+    assert source_kind("/dev/v4l/by-id/usb-CCX2F3298-video-index0") == "usb"
     assert source_kind("http://pi/webcam/?action=stream") == "http"
     assert source_kind(str(tmp_path)) == "dir"
     assert source_kind("clip.mp4") == "video"
@@ -251,3 +252,33 @@ def test_auto_source_runs_the_resolved_camera(tmp_path, monkeypatch):
         assert st["source"] == "auto" and st["source_in_use"] == "csi" and st["kind"] == "csi"
     finally:
         cam.stop()
+
+
+def test_usb_device_arg_resolves_symlinks(tmp_path):
+    import os
+    from hercules.camera import usb_device_arg
+    assert usb_device_arg("4") == 4
+    assert usb_device_arg("/dev/video4") == 4
+    link = tmp_path / "usb-CCX2F3298-video-index0"
+    os.symlink("/dev/video4", link)
+    assert usb_device_arg(str(link)) == 4
+    assert usb_device_arg("/dev/nonexistent_cam") == "/dev/nonexistent_cam"
+
+
+def test_camera_rotate_publish():
+    import numpy as np
+    src = np.zeros((20, 30, 3), dtype=np.uint8)
+    src[0, 0] = (10, 20, 250)  # unique marker at top-left
+
+    expected = {
+        0: ((30, 20), (0, 0)),
+        90: ((20, 30), (0, 19)),
+        180: ((30, 20), (19, 29)),
+        270: ((20, 30), (29, 0)),
+    }
+    for angle, (res, (y, x)) in expected.items():
+        cam = Camera(CameraCfg(source="0", rotate=angle))
+        cam._publish(src)
+        f = cam.buffer.peek()
+        assert cam.resolution == res
+        assert tuple(f.image[y, x]) == (10, 20, 250)
