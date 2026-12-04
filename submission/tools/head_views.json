@@ -8,5 +8,7 @@
   "hefest_parts_front": {"dir": [-0.9, 0.5, 1.0], "target": [-10, -8, 0], "span": 200, "size": [800, 800], "fit": 0.76, "only": "head_(frame|belt_cover|hotend_mount|triangle|duct)"},
   "hefest_parts_rear": {"dir": [0.9, 0.5, -1.0], "target": [-10, -8, 0], "span": 200, "size": [800, 800], "fit": 0.76, "only": "head_(frame|belt_cover|hotend_mount|triangle|duct)"},
   "hefest_head_nocover": {"dir": [-0.9, 0.6, 1.0], "target": [-14, -4, 0], "span": 200, "size": [800, 800], "fit": 0.7337, "hide": "head_cover"},
-  "hefest_head_cover_mount": {"dir": [-0.75, 0.6, -1.0], "target": [-34, 8, -2], "span": 240, "size": [960, 800]}
+  "hefest_head_cover_mount": {"dir": [-0.75, 0.6, -1.0], "target": [-34, 8, -2], "span": 240, "size": [960, 800]},
+  "stand_head_open": {"dir": [-1.0, 0.45, -0.75], "target": [-14, 4, 0], "span": 210, "size": [1040, 1300], "clip": [197, 181, 682, 1001], "hide": "head_cover"},
+  "stand_head_cover": {"dir": [-1.0, 0.45, -0.75], "target": [-14, 4, 0], "span": 210, "size": [1040, 1300], "clip": [197, 181, 682, 1001]}
 }

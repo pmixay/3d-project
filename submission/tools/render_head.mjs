@@ -1,6 +1,7 @@
 // Renders PNGs of the print head GLB (head coordinates) with three.js in headless Chromium.
 // Usage:  node render_head.mjs <head.glb> <views.json> <out dir> [view ...]     (needs three@0.160.0 in ./node_modules)
-// views.json: { name: { dir, target, span, up?, hide?, only?, size?: [w, h], fit?: width / height } } - see render_head_viewer.html
+// views.json: { name: { dir, target, span, up?, hide?, only?, size?: [w, h], fit?: width / height, clip?: [x, y, w, h] } } - see render_head_viewer.html
+// clip: a fixed crop in CSS pixels, so that views of the same size and span come out at the same scale (the stand's pair of heads)
 import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const [glb, viewsFile, outDir, ...only] = process.argv.slice(2);
@@ -22,7 +23,7 @@ for (const [name, v] of Object.entries(views)) {
   await pg.goto(`http://localhost:${srv.address().port}/render_head_viewer.html`);
   await pg.waitForFunction('window.ready===true', null, { timeout: 180000 });
   await pg.evaluate(v => window.setView(v), v);
-  let clip;
+  let clip = v.clip && { x: v.clip[0], y: v.clip[1], width: v.clip[2], height: v.clip[3] };
   if (v.fit) {   // crop to the model with a margin, then widen or heighten the crop to the aspect ratio fit = width / height
     const [x0, y0, x1, y1] = await pg.evaluate(() => window.drawnBox()), m = 6;
     if (x0 <= 0 || y0 <= 0 || x1 >= w || y1 >= h) console.log('warning:', name, 'touches the frame edge, increase span');

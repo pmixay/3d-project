@@ -10,6 +10,10 @@
 
 Стенд - один баннер 1600 × 1000 мм: створки по 40 см, центр 80 см, сгибы на 400 и 1200 мм. Исходник - `../stand/stand.html` (все размеры в миллиметрах), картинки - в `../stand/img/`. Фото в блоках «Фото» - файлы `photo_1.jpg` и `photo_2.jpg`: заменить на актуальные и пересобрать. Скрипт сообщает, если текст не помещается в блок. На превью сгибы показаны пунктиром, в печатном PDF их нет.
 
+Текст на стенде: крупные заголовки и короткие фразы, без серого и мелкого текста, без тире и точек-разделителей «·». Датчик филамента стоит в «Перспективах» с пометкой «Спроектирован, ещё не собран»: перенести его в «Сделано на чемпионате», когда он будет собран и проверен на принтере.
+
+Рендеры стенда (`../stand/img/stand_*.png`) делаются из текущих моделей: принтер из `model/out/hefest_printer.glb`, голова из `model/parts/hefest_head.glb` (каждая печатная деталь своим цветом, `head_by_part.py`), датчик филамента из `filament_sensor/cad`. Команды в конце раздела «Как пересобрать».
+
 ## Как пересобрать
 
 `Hefest_golova_poyasnitelnaya_zapiska.pdf` - это `head/README.md` без последнего раздела «Файлы», переведённый в PDF (pandoc → HTML → печать в Chromium) скриптом `make_head_pdf.mjs`.
@@ -28,4 +32,9 @@ soffice --headless --convert-to pdf --outdir .. ../Hefest_prezentaciya.pptx   # 
 # рендеры головы: node render_head.mjs <голова.glb> head_views.json ../materials/img   (голова.glb: python3 ../../model/tools/head_glb.py <parts_dir> голова.glb --by-part --board=<официальная CAD-модель EBB42 GEN2>)
 # схема крепления крышки: голова.glb с ключом --exploded, вид hefest_head_cover_mount, затем python3 head_cover_mount.py <рендер.png> ../materials/img/hefest_head_cover_mount.png
 # рендеры: node render_model.mjs ../../model/out/hefest_printer.glb <папка> front_iso right_iso gantry_close (нужен three@0.160.0)
+# рендеры стенда, затем node make_stand.mjs (рабочая папка /tmp/fs любая; three@0.160.0 в ./node_modules):
+python3 head_by_part.py ../../model/parts/hefest_head.glb /tmp/head_by_part.glb
+node render_head.mjs /tmp/head_by_part.glb head_views.json ../stand/img stand_head_open stand_head_cover
+node render_model.mjs ../../model/out/hefest_printer.glb ../stand/img stand_printer
+(cd ../../filament_sensor/cad && python3 render.py /tmp/fs) && node ../../filament_sensor/cad/render.mjs /tmp/fs ../stand/img stand_sensor   # нужен cadquery
 ```

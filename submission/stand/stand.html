@@ -2,11 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Hefest - стенд команды «Печатники»</title>
+<title>Hefest, стенд команды «Печатники»</title>
 <!--
   Выставочный стенд: один баннер 1600 x 1000 мм, сгибы на 400 и 1200 мм (створки 40 см, центр 80 см).
   Все размеры в миллиметрах. Сборка в PDF и превью: node submission/tools/make_stand.mjs
-  Фото в блоках «Фото» - файлы img/photo_1.jpg и img/photo_2.jpg: заменить и пересобрать.
+  Фото в блоках с фото: файлы img/photo_1.jpg и img/photo_2.jpg, заменить и пересобрать.
+  Правила текста: крупные заголовки, короткие фразы, без серого текста, без тире и точек-разделителей.
 -->
 <style>
 @font-face { font-family: "Benzin"; font-weight: 500; src: url("../tools/fonts/Benzin-Medium.ttf"); }
@@ -20,7 +21,7 @@
 
 @page { size: 1600mm 1000mm; margin: 0; }
 :root {
-  --text: #F2F4F5; --muted: #9AA8AD; --teal: #2BD1C2; --teal-dark: #1F8F86; --orange: #FF7A1A;
+  --text: #F2F4F5; --teal: #2BD1C2; --teal-dark: #1F8F86; --orange: #FF7A1A;
   --line: #2B373B; --card: rgba(23, 32, 36, 0.86); --bg: #0B1114;
   --edge: 24mm;      /* поле по краю баннера */
   --fold: 16mm;      /* поле от линии сгиба */
@@ -30,7 +31,7 @@
 html, body { width: 1600mm; height: 1000mm; }
 body {
   position: relative; overflow: hidden; color: var(--text);
-  font-family: "Montserrat", sans-serif; font-weight: 500; font-size: 12.4mm; line-height: 1.34;
+  font-family: "Montserrat", sans-serif; font-weight: 500; font-size: 14mm; line-height: 1.28;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
   background:
     radial-gradient(520mm 420mm at 800mm 330mm, rgba(31, 143, 134, 0.42), transparent 70%),
@@ -44,80 +45,88 @@ body {
 .right  { left: calc(1200mm + var(--fold)); width: calc(400mm - var(--edge) - var(--fold)); }
 
 .card { background: var(--card); border: 0.6mm solid var(--line); border-radius: 7mm; padding: 13mm 14mm; position: relative; overflow: hidden; }
-.label { font-family: "Benzin"; font-weight: 700; font-size: 17.5mm; line-height: 1.12; color: var(--teal); margin-bottom: 8mm; letter-spacing: -0.15mm; }
+.label { font-family: "Benzin"; font-weight: 700; font-size: 21mm; line-height: 1.08; color: var(--teal); margin-bottom: 9mm; letter-spacing: -0.2mm; }
 .label.orange { color: var(--orange); }
-p + p { margin-top: 6mm; }
-.accent { color: var(--text); font-weight: 700; }
-.muted { color: var(--muted); }
+p + p { margin-top: 5mm; }
+b { font-weight: 700; }
 .nw { white-space: nowrap; }
 ol { list-style: none; counter-reset: n; }
-ol li { counter-increment: n; position: relative; padding-left: 27mm; margin-bottom: 6mm; }
+ol li { counter-increment: n; position: relative; padding-left: 29mm; margin-bottom: 5.5mm; }
 ol li:last-child { margin-bottom: 0; }
-ol li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 0.9mm;
-  font-family: "Benzin"; font-weight: 700; font-size: 11mm; color: var(--teal); }
-ol li b { font-weight: 700; }
+ol li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 0.6mm;
+  font-family: "Benzin"; font-weight: 700; font-size: 12.5mm; color: var(--teal); }
+
+/* фото с подписью-плашкой поверх снимка */
+.photo { padding: 0; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo .tag { position: absolute; left: 10mm; bottom: 10mm; background: rgba(11, 17, 20, 0.82); border-radius: 6mm;
+  padding: 4.5mm 8mm 5mm; font-family: "Benzin"; font-weight: 700; font-size: 12.5mm; line-height: 1.1; }
+.photo .tag b { color: var(--orange); }
 
 /* ---------- левая створка ---------- */
 .task { flex: 0 0 auto; }
-.task .big { font-family: "Benzin"; font-weight: 700; font-size: 15.5mm; line-height: 1.2; color: var(--orange); margin-top: 8mm; }
+.task .big { font-family: "Benzin"; font-weight: 700; font-size: 17mm; line-height: 1.16; color: var(--orange); margin-top: 9mm; }
 .compare { flex: 0 0 auto; }
-.compare table { width: 100%; border-collapse: collapse; font-size: 11mm; line-height: 1.22; }
-.compare th { font-family: "Benzin"; font-weight: 600; font-size: 9.6mm; text-align: left; padding: 0 0 4.4mm; }
-.compare th:nth-child(2) { color: var(--muted); }
-.compare th:nth-child(3) { color: var(--teal); }
-.compare td { padding: 4.2mm 4mm 4.2mm 0; border-top: 0.5mm solid var(--line); vertical-align: top; }
-.compare td:first-child { color: var(--muted); width: 33%; font-size: 9.8mm; }
-.compare td:nth-child(2) { width: 27%; }
+.compare table { width: 100%; border-collapse: collapse; font-size: 13mm; line-height: 1.2; }
+.compare th { font-family: "Benzin"; font-weight: 700; font-size: 10mm; text-align: left; padding: 0 0 4mm; }
+.compare th:nth-child(3) { color: var(--orange); }
+.compare td { padding: 4.3mm 3mm 4.3mm 0; border-top: 0.5mm solid var(--line); vertical-align: top; }
+.compare td:first-child { width: 39%; }
+.compare td:nth-child(2) { width: 28%; }
 .compare td:nth-child(3) { color: var(--teal); font-weight: 700; padding-right: 0; }
-.photo { flex: 1 1 0; min-height: 0; padding: 0; display: flex; flex-direction: column; }
-.photo img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; display: block; }
-.photo figcaption { flex: 0 0 auto; padding: 6.5mm 12mm 7.5mm; font-size: 9.4mm; line-height: 1.3; color: var(--muted); border-top: 0.6mm solid var(--line); }
+.left .photo { flex: 1 1 0; min-height: 0; }
 
 /* ---------- центр ---------- */
 .title { flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: space-between; padding: 2mm 2mm 0; }
 .title h1 { font-family: "Benzin"; font-weight: 800; font-size: 96mm; line-height: 0.86; color: var(--orange); letter-spacing: -2mm; }
 .title .sub { font-family: "Benzin"; font-weight: 700; font-size: 27mm; line-height: 1.08; margin-top: 8mm; }
-.title .event { text-align: right; font-size: 10.6mm; line-height: 1.3; color: var(--muted); padding-bottom: 1mm; }
-.title .event b { display: block; font-family: "Benzin"; font-weight: 700; font-size: 13mm; color: var(--teal); margin-bottom: 2mm; }
-.price { margin-top: 10mm; display: inline-block; text-align: left; border: 0.7mm solid var(--orange); border-radius: 7mm; padding: 8mm 12mm 9mm; }
+.title .event { text-align: right; font-size: 13mm; line-height: 1.25; padding-bottom: 1mm; }
+.title .event b { display: block; font-family: "Benzin"; font-weight: 700; font-size: 14.5mm; color: var(--teal); margin-bottom: 2mm; }
+.price { margin-top: 9mm; display: inline-block; text-align: left; border: 0.7mm solid var(--orange); border-radius: 7mm; padding: 8mm 12mm 9mm; }
 .price .now { font-family: "Benzin"; font-weight: 800; font-size: 36mm; line-height: 1; color: var(--orange); white-space: nowrap; }
-.price .was { font-size: 10.4mm; line-height: 1.25; color: var(--text); margin-top: 4mm; }
+.price .was { font-size: 13mm; line-height: 1.2; margin-top: 4mm; font-weight: 600; }
 
-.team { flex: 0 0 auto; padding-bottom: 13mm; }
+.team { flex: 0 0 auto; padding-bottom: 12mm; }
 .team .head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9mm; }
 .team .head .label { margin: 0; }
-.team .head span { font-size: 9.6mm; color: var(--muted); text-align: right; }
+.team .head span { font-size: 11.5mm; font-weight: 600; text-align: right; }
 .people { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7mm; }
 .person { text-align: center; }
-.person img { width: 82mm; height: 82mm; border-radius: 50%; object-fit: cover; border: 0.9mm solid var(--teal); display: block; margin: 0 auto 5.5mm; }
-.person .name { font-family: "Benzin"; font-weight: 700; font-size: 12.6mm; line-height: 1.1; }
-.person .role { font-size: 8.8mm; line-height: 1.22; color: var(--teal); margin-top: 2.4mm; font-weight: 600; }
+.person img { width: 80mm; height: 80mm; border-radius: 50%; object-fit: cover; border: 0.9mm solid var(--teal); display: block; margin: 0 auto 5mm; }
+.person .name { font-family: "Benzin"; font-weight: 700; font-size: 13.5mm; line-height: 1.1; }
+.person .role { font-size: 11mm; line-height: 1.2; color: var(--teal); margin-top: 2.4mm; font-weight: 600; }
 
 .row { display: grid; gap: var(--gap); min-height: 0; }
 .row.three { flex: 1.14 1 0; grid-template-columns: 1fr 0.96fr 1fr; }
 .row.two { flex: 0.86 1 0; grid-template-columns: 0.74fr 1fr; }
 .illus { position: relative; }
-.illus img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 96%; }
-.row .card { min-height: 0; display: flex; flex-direction: column; font-size: 13.4mm; }
+.illus img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 98%; }
+.row .card { min-height: 0; display: flex; flex-direction: column; font-size: 15mm; line-height: 1.24; }
 .row .card ol { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; }
 .row ol li { margin-bottom: 0; }
+.row .card.who { font-size: 14.5mm; }
+.row .card.for { font-size: 17mm; }
 
 /* ---------- правая створка ---------- */
 .done { flex: 0 0 auto; }
+.done li { font-size: 15mm; margin-bottom: 6.5mm; }
+.done li:last-child { margin-bottom: 0; }
 .heads { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.heads .label { margin-bottom: 4mm; }
-.heads .pics { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: space-around; padding: 2mm 0 6mm; }
-.chips { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 4.5mm; }
-.chips span { border: 0.6mm solid var(--teal-dark); border-radius: 20mm; padding: 2.6mm 6.5mm 3mm; font-size: 9.6mm; line-height: 1.2; white-space: nowrap; }
-.heads .pics img { height: 100%; max-width: 48%; object-fit: contain; }
-.heads figcaption { flex: 0 0 auto; font-size: 9.4mm; line-height: 1.3; color: var(--muted); margin-top: 6mm; }
+.heads .pics { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 4mm; }
+.heads .pics img { height: 100%; max-width: 49%; object-fit: contain; }
 .next { flex: 0 0 auto; }
+.sensor { display: flex; align-items: center; gap: 5mm; margin: -2mm -4mm 0 -6mm; }
+.sensor img { width: 60%; flex: 0 0 auto; display: block; }
+.sensor div { font-size: 13.5mm; line-height: 1.22; }
+.status { display: inline-block; margin: 3mm 0 9mm; border: 0.7mm solid var(--orange); color: var(--orange); border-radius: 20mm;
+  padding: 2.4mm 8mm 3mm; font-size: 12.5mm; font-weight: 700; line-height: 1.15; }
+.next li { font-size: 14.5mm; margin-bottom: 5mm; }
+.next li:last-child { margin-bottom: 0; }
 .qr { display: flex; align-items: center; gap: 10mm; margin-top: 9mm; padding-top: 9mm; border-top: 0.5mm solid var(--line); }
-.qr img { width: 64mm; height: 64mm; border-radius: 3mm; display: block; flex: 0 0 auto; }
-.qr div { font-size: 9.8mm; line-height: 1.28; }
-.qr b { display: block; font-family: "Benzin"; font-weight: 700; font-size: 11.6mm; line-height: 1.15; color: var(--teal); margin-bottom: 3mm; }
+.qr img { width: 60mm; height: 60mm; border-radius: 3mm; display: block; flex: 0 0 auto; }
+.qr b { font-family: "Benzin"; font-weight: 700; font-size: 15mm; line-height: 1.15; color: var(--teal); }
 
-/* линии сгиба - только в превью, в печатном PDF их нет */
+/* линии сгиба: только в превью, в печатном PDF их нет */
 .fold { display: none; position: absolute; top: 0; bottom: 0; width: 0; border-left: 0.8mm dashed rgba(255, 255, 255, 0.55); }
 body.preview .fold { display: block; }
 </style>
@@ -127,27 +136,27 @@ body.preview .fold { display: block; }
 <section class="panel left">
   <div class="card task">
     <div class="label">Какую задачу решаем</div>
-    <p>Школы, инженерные центры и вузы закупали <span class="nw">3D-принтеры</span> в <span class="nw">2015-2020</span> годах. Механика у них исправна, но электроника и прошивка устарели: печать медленная, настройка ручная.</p>
-    <p>Новый быстрый принтер стоит от 70 000 ₽, а его запчасти, прошивка и сервисы закрыты производителем.</p>
-    <p class="big">Hefest превращает списанный принтер в современный за долю цены нового.</p>
+    <p>В школах и вузах стоят принтеры <span class="nw">2015-2020</span> годов: механика исправна, электроника устарела.</p>
+    <p>Новый быстрый принтер стоит от 70 000 ₽.</p>
+    <p class="big">Hefest делает из старого принтера современный за долю цены нового</p>
   </div>
 
   <div class="card compare">
     <div class="label">Было и стало</div>
     <table>
       <tr><th></th><th>Hercules H18</th><th>Hefest</th></tr>
-      <tr><td>Электроника</td><td>8 бит</td><td>32 бита, SKR 3 EZ</td></tr>
+      <tr><td>Электроника</td><td>8 бит</td><td>32 бита</td></tr>
       <tr><td>Прошивка</td><td>Marlin</td><td>Klipper</td></tr>
-      <tr><td>Питание</td><td>12 В</td><td>24 В, 350 Вт</td></tr>
-      <tr><td>Хотенд</td><td>до 260 °C</td><td>до 300 °C</td></tr>
-      <tr><td>Калибровка</td><td>вручную</td><td>автоматически</td></tr>
-      <tr><td>Проводка к голове</td><td>жгут</td><td>один кабель</td></tr>
+      <tr><td>Питание</td><td>12 В</td><td>24 В</td></tr>
+      <tr><td>Хотенд</td><td>260 °C</td><td>300 °C</td></tr>
+      <tr><td>Калибровка</td><td>вручную</td><td>авто</td></tr>
+      <tr><td>Контроль печати</td><td>на глаз</td><td>камера с ИИ</td></tr>
     </table>
   </div>
 
   <figure class="card photo">
     <img src="img/photo_1.jpg" alt="" style="object-position: 50% 62%">
-    <figcaption>Imprinta Hercules H18 2018 года - основа Hefest: от него остались рама, рельсы, ось Z и стол.</figcaption>
+    <figcaption class="tag"><b>Основа:</b> Hercules H18, 2018</figcaption>
   </figure>
 </section>
 
@@ -162,41 +171,40 @@ body.preview .fold { display: block; }
       Направление «Тюнинг»
       <div><div class="price">
         <div class="now">22 067 ₽</div>
-        <div class="was">вся пересборка вместо 70 000 ₽ за новый принтер</div>
+        <div class="was">вместо 70 000 ₽ за новый принтер</div>
       </div></div>
     </div>
   </div>
 
   <div class="card team">
-    <div class="head"><div class="label">Команда «Печатники»</div><span>Университетский лицей № 1523 Предуниверситария НИЯУ МИФИ</span></div>
+    <div class="head"><div class="label">Команда «Печатники»</div><span>Лицей № 1523 Предуниверситария НИЯУ МИФИ</span></div>
     <div class="people">
-      <div class="person"><img src="img/team_eremey.jpg" alt=""><div class="name">Еремей</div><div class="role">электронщик</div></div>
-      <div class="person"><img src="img/team_andrey.jpg" alt=""><div class="name">Андрей</div><div class="role">инженер-конструктор, капитан</div></div>
-      <div class="person"><img src="img/team_ilya.jpg" alt=""><div class="name">Илья</div><div class="role">сборщик</div></div>
+      <div class="person"><img src="img/team_eremey.jpg" alt=""><div class="name">Еремей</div><div class="role">электроника</div></div>
+      <div class="person"><img src="img/team_andrey.jpg" alt=""><div class="name">Андрей</div><div class="role">конструктор, капитан</div></div>
+      <div class="person"><img src="img/team_ilya.jpg" alt=""><div class="name">Илья</div><div class="role">сборка</div></div>
       <div class="person"><img src="img/team_pasha.jpg" alt=""><div class="name">Паша</div><div class="role">компьютерное зрение</div></div>
       <div class="person"><img src="img/team_petr.jpg" alt=""><div class="name">Петя</div><div class="role">закупки и программирование</div></div>
     </div>
   </div>
 
   <div class="row three">
-    <div class="card">
+    <div class="card for">
       <div class="label">Для кого проект</div>
       <ol>
         <li>Школы и лицеи</li>
         <li>Вузы и колледжи</li>
-        <li>Кванториумы и инженерные центры</li>
-        <li>Мастерские и предприятия</li>
+        <li>Кванториумы</li>
+        <li>Мастерские</li>
       </ol>
-      <p class="muted" style="margin-top: 5mm; font-size: 10.4mm">Все, у кого остались принтеры <span class="nw">2015-2020</span> годов.</p>
     </div>
-    <div class="illus"><img src="img/printer.png" alt=""></div>
+    <div class="illus"><img src="img/stand_printer.png" alt=""></div>
     <div class="card">
       <div class="label">Польза для клиента</div>
       <ol>
-        <li><b>В 3 раза дешевле</b> нового принтера</li>
-        <li><b>Печать без ручной подготовки:</b> автокалибровка, очистка сопла, ИИ-контроль</li>
-        <li><b>Открытая прошивка Klipper:</b> ремонт и доработка на месте</li>
-        <li><b>Нагрев до 300 °C:</b> инженерные пластики и композиты</li>
+        <li><b>В 3 раза дешевле</b> нового</li>
+        <li><b>Без ручной настройки</b> перед печатью</li>
+        <li><b>Открытая прошивка:</b> ремонт на месте</li>
+        <li><b>До 300 °C:</b> инженерные пластики</li>
       </ol>
     </div>
   </div>
@@ -204,14 +212,14 @@ body.preview .fold { display: block; }
   <div class="row two">
     <figure class="card photo">
       <img src="img/photo_2.jpg" alt="" style="object-position: 50% 38%">
-      <figcaption>Hefest в мастерской команды.</figcaption>
+      <figcaption class="tag">Hefest в мастерской</figcaption>
     </figure>
-    <div class="card">
+    <div class="card who">
       <div class="label">Кто пользователь</div>
       <ol>
-        <li><b>Учителя и педагоги:</b> принтер готов к занятию без настройки перед каждой печатью</li>
-        <li><b>Школьники и студенты:</b> учатся <span class="nw">3D-печати</span> и электронике на модернизации настоящего принтера</li>
-        <li><b>Инженеры и мастера:</b> печатают прототипы и детали, в том числе из композитов</li>
+        <li><b>Учителя:</b> принтер готов к уроку без настройки</li>
+        <li><b>Школьники и студенты:</b> учатся на настоящем принтере</li>
+        <li><b>Инженеры:</b> печатают прототипы и детали</li>
       </ol>
     </div>
   </div>
@@ -219,31 +227,35 @@ body.preview .fold { display: block; }
 
 <section class="panel right">
   <div class="card done">
-    <div class="label orange">Что сделано на чемпионате</div>
+    <div class="label orange">Сделано на чемпионате</div>
     <ol>
-      <li>Спроектировали и напечатали <b>собственную печатную голову Hefest</b></li>
-      <li>Заменили электронику: плата SKR 3 EZ, плата головы EBB42 GEN2, питание 24 В</li>
-      <li>Перевели принтер <b>с Marlin на Klipper</b></li>
-      <li>Провели к голове <b>один кабель</b> вместо жгута из 12 проводов</li>
-      <li>Добавили автокалибровку стола, очистку сопла и гашение вибраций</li>
-      <li>Подключили камеру с <b>ИИ-контролем дефектов</b></li>
+      <li><b>Своя печатная голова</b> Hefest</li>
+      <li>Электроника 32 бита, питание 24 В</li>
+      <li>Прошивка <b>Klipper</b> вместо Marlin</li>
+      <li><b>Один кабель</b> к голове вместо жгута</li>
+      <li>Автокалибровка стола, очистка сопла</li>
+      <li><b>Камера с ИИ:</b> пауза при дефекте</li>
     </ol>
   </div>
 
-  <figure class="card heads">
+  <div class="card heads">
     <div class="label">Печатная голова Hefest</div>
-    <div class="pics"><img src="img/head_open.png" alt=""><img src="img/head_cover.png" alt=""></div>
-    <div class="chips"><span>собственная разработка</span><span>экструдер в раме</span><span>один вентилятор обдува</span><span>плата на боковой стенке</span><span>датчик стола</span></div>
-  </figure>
+    <div class="pics"><img src="img/stand_head_open.png" alt=""><img src="img/stand_head_cover.png" alt=""></div>
+  </div>
 
   <div class="card next">
     <div class="label">Перспективы</div>
+    <div class="sensor">
+      <img src="img/stand_sensor.png" alt="">
+      <div><b>Датчик филамента</b> заметит обрыв, застревание и засор сопла</div>
+    </div>
+    <div class="status">Спроектирован, ещё не собран</div>
     <ol>
-      <li>Готовый комплект пересборки для устаревших принтеров</li>
-      <li>Открытые файлы и инструкция для самостоятельной сборки</li>
-      <li>Установка «под ключ» для школ и вузов</li>
+      <li>Комплект пересборки для старых принтеров</li>
+      <li>Открытые файлы и инструкция</li>
+      <li>Установка «под ключ» для школ</li>
     </ol>
-    <div class="qr"><img src="img/qr.png" alt=""><div><b>Все материалы проекта</b>Презентация, описание, 3D-модели и стоимость - по QR-коду</div></div>
+    <div class="qr"><img src="img/qr.png" alt=""><b>Все материалы проекта</b></div>
   </div>
 </section>
 

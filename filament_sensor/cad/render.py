@@ -54,11 +54,12 @@ def part(name, offset=(0, 0, 0), opacity=1.0, color=None):
             "metal": name.startswith(METAL), "edges": not name.startswith(("spring", "filament")), "name": name}
 
 
-def scene(name, plist, pos, target, size=(1600, 1200), fov=24, ortho=None, up=(0, 0, 1), ground=-FLOOR, points=None):
+def scene(name, plist, pos, target, size=(1600, 1200), fov=24, ortho=None, up=(0, 0, 1), ground=-FLOOR, points=None, transparent=False):
     cam = {"pos": list(pos), "target": list(target), "fov": fov, "up": list(up)}
     if ortho:
         cam["ortho"] = ortho
-    return {"name": name, "parts": plist, "camera": cam, "size": list(size), "ground": ground, "points": points or {}}
+    return {"name": name, "parts": plist, "camera": cam, "size": list(size), "ground": ground, "points": points or {},
+            "transparent": transparent}
 
 
 def lifted(names, dz, dx=0.0, dy=0.0, opacity=1.0):
@@ -91,6 +92,9 @@ def scenes(names, debug=False):
         "wheel": (-9, RF + 9, DISC_Z[1]), "opto": (0, PCB_Y - 4, 13.2), "idler": (3, -8, 6), "spring": (28, SPRING_Y, 4),
         "switch": (-30, -14, 7), "adjust": (parts.ADJ_X, parts.OY0 - 14, ADJ_Z), "tube_out": (58, 0, zf + 2), "tube_in": (-78, 0, zf + 2),
         "cable": (parts.OX0, 20, 8), "ear": (10, parts.OY0 - 6, 0), "pivot": (PIVOT[0], PIVOT[1], 9)}))
+    # the same view for the exhibition stand (submission/stand/img/stand_sensor.png): no background, no shadow, framed tight, print size
+    out.append(scene("stand_sensor", P(["base", "filament", "ptfe_in", "ptfe_out"] + inside), eye, (-7, 5, 1), fov=16.5, size=(2400, 1500),
+                     ground=None, transparent=True))
     out.append(scene("closed", P(["base", "lid", "filament", "ptfe_in", "ptfe_out", "screw_adjust"] + lid_screws), eye, (-10, 7, 8), fov=21, size=(1600, 1150),
                      points={"arrow": (-4, -15, INNER_H + LID_T), "in": (-78, 0, zf), "out": (58, 0, zf)}))
     ex = (P(["base"]) + lifted(arm + ["spring"], 26) + lifted(["washer_pivot"], 40) + lifted(["screw_pivot"], 50) + lifted(wheel, 44)

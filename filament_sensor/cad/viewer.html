@@ -4,14 +4,16 @@
 // Renders the scenes written by render.py: coloured STL parts with outlined edges on a white background.
 import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
 r.setPixelRatio(2); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
 r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
 const loader = new STLLoader(); const cache = {};
 async function geo(file) { if (!cache[file]) { const g = await loader.loadAsync('/stl/' + file); g.computeVertexNormals(); cache[file] = g; } return cache[file]; }
 window.draw = async (sc) => {
   r.setSize(sc.size[0], sc.size[1]);
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xffffff);
+  // transparent: no background (render.mjs then saves the picture with an alpha channel)
+  const scene = new THREE.Scene(); scene.background = sc.transparent ? null : new THREE.Color(0xffffff);
+  r.setClearColor(0xffffff, sc.transparent ? 0 : 1); document.body.style.background = sc.transparent ? 'transparent' : '#ffffff';
   scene.add(new THREE.HemisphereLight(0xffffff, 0xb8bcc4, 1.15));
   const c = sc.camera;
   const key = new THREE.DirectionalLight(0xffffff, 1.9); key.position.set(c.target[0] - 90, c.target[1] - 140, c.target[2] + 260);

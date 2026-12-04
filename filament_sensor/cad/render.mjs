@@ -24,7 +24,7 @@ for (const sc of scenes) {
   if (only.length && !only.includes(sc.name)) continue;
   await pg.setViewportSize({ width: sc.size[0], height: sc.size[1] });
   points[sc.name] = await pg.evaluate(s => window.draw(s), sc);
-  await pg.screenshot({ path: path.join(outDir, sc.name + '.png') });
+  await pg.screenshot({ path: path.join(outDir, sc.name + '.png'), omitBackground: !!sc.transparent });
   console.log('wrote', sc.name);
 }
 fs.writeFileSync(pfile, JSON.stringify(points, null, 1));

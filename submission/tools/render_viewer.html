@@ -58,6 +58,14 @@ new GLTFLoader().load('/model.glb', g => {
     m.traverse(o => { if (o.isMesh) { let n = o, vis = true; while (n) { if (re && n.name && re.test(n.name)) vis = false; n = n.parent; } o.visible = vis; } });
     cam.up.set(...up); cam.position.set(...pos); cam.lookAt(...tgt); r.render(scene, cam);
   };
+  // bounding box of the opaque part of the picture, in CSS pixels: [x0, y0, x1, y1] (leaves out the shadow and the glass)
+  window.drawnBox = () => {
+    const gl = r.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 160) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const k = innerWidth / w; return [x0 * k, (h - 1 - y1) * k, (x1 + 1) * k, (h - y0) * k];
+  };
   window.ready = true;
 });
 </script></body></html>
