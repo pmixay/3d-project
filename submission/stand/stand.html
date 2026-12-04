@@ -149,47 +149,81 @@ ol li::before { content: counter(n, decimal-leading-zero); position: absolute; l
 /* линии сгиба: только в превью, в печатном PDF их нет */
 .fold { display: none; position: absolute; top: 0; bottom: 0; width: 0; border-left: 0.8mm dashed rgba(255, 255, 255, 0.55); }
 body.preview .fold { display: block; }
+
+:root { --text: #F2EFE9; --teal: #A9D8D6; --teal-dark: #4E9AA6; --orange: #F0CC80; --orange2: #D9A441;
+  --line: rgba(169,216,214,0.22); --card: rgba(13, 52, 72, 0.62); --bg: #0A2230; }
+body { background:
+    radial-gradient(600mm 460mm at 800mm 300mm, rgba(31,138,166,0.50), transparent 70%),
+    radial-gradient(380mm 420mm at 1420mm 560mm, rgba(31,138,166,0.30), transparent 70%),
+    radial-gradient(380mm 420mm at 170mm 700mm, rgba(31,138,166,0.28), transparent 70%), var(--bg); }
+.title h1 { background: linear-gradient(180deg, #F6E3A1, #D9A441); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.price, .live, .status { border-color: var(--orange); }
+.photo .tag { color: #F2EFE9; }
+
+.card { background: linear-gradient(160deg, rgba(255,255,255,0.075), rgba(255,255,255,0.015)), var(--card); border-radius: 9mm; }
+.dual div, .live, .price, .status { border-radius: 7mm; }
+.bar .fill { background: linear-gradient(90deg, var(--orange2), var(--orange)); border-radius: 6mm; }
+.row .card.who ol { flex: 1 1 auto; justify-content: space-evenly; gap: 0; }
+.prices td:last-child.soft { font-size: 14mm; font-family: "Montserrat"; font-weight: 700; color: var(--teal); }
+.price { background: rgba(255,255,255,0.04); }
+
+ol li::before { content: counter(n, upper-roman); font-family: "Montserrat"; font-weight: 800; font-size: 20mm; line-height: 1; top: -1mm; }
+.who li::before { top: 2mm; }
+.kpis.eco { grid-template-columns: 1fr; gap: 9mm; } .eco .kpi b { font-size: 26mm; } .eco .kpi span { font-size: 14mm; }
+.bar .fill { height: 34mm; }
+ol li { padding-left: 38mm; }
+.illus img { height: 93%; }
+.row.three { grid-template-columns: 1fr 1fr; }
+.goals li { font-size: 15mm; margin-bottom: 4mm; }
+.goals b { color: var(--teal); }
+.deal { flex: 0 0 auto; margin-top: 10mm; border: 0.8mm solid var(--orange); border-radius: 7mm; background: rgba(240,204,128,0.07);
+  padding: 14mm 15mm 15mm; display: flex; flex-direction: column; gap: 7mm; }
+.deal .sub { font-family: "Benzin"; font-weight: 700; font-size: 18mm; color: var(--teal); }
+.deal .whom { font-family: "Benzin"; font-weight: 800; font-size: 30mm; line-height: 1.02; color: var(--orange); margin-top: 4mm; }
+.deal .org { font-size: 14mm; font-weight: 600; margin-top: 2mm; }
+.deal .ok { align-self: flex-start; background: var(--orange); color: #0A2230; border-radius: 6mm;
+  padding: 4mm 9mm 5mm; font-weight: 700; font-size: 15mm; }
+.deal .txt { font-size: 15mm; line-height: 1.25; font-weight: 600; }
+.eco { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; margin-top: 2mm; }
+.eco .r { display: flex; flex-direction: column; gap: 2.5mm; padding: 5mm 0; border-top: 0.5mm solid var(--line); }
+.eco .r:first-child { border-top: 0; }
+.eco .r b { font-family: "Benzin"; font-weight: 800; font-size: 25mm; line-height: 1; color: var(--orange); white-space: nowrap; }
+.eco .r span { font-size: 14mm; line-height: 1.2; font-weight: 600; }
+.sell { font-family: "Benzin"; font-weight: 700; font-size: 19mm; line-height: 1.15; color: var(--orange); }
+.inside { margin-top: 7mm; } .inside li { font-size: 14mm; margin-bottom: 3.5mm; }
 </style>
 </head>
 <body>
 
 <section class="panel left">
   <div class="card task">
-    <div class="label">Какую задачу решаем</div>
-    <p>Принтеры <span class="nw">2015-2020</span> годов в школах устарели: печатают медленно, настраиваются вручную. Новый стоит 70&nbsp;000&nbsp;₽.</p>
-    <p class="big">Hefest обновляет старый принтер за полцены нового</p>
+    <div class="label">Цели нашего проекта</div>
+    <ol class="goals">
+      <li><b>Обновить</b> старые школьные принтеры</li>
+      <li><b>Обучить</b> учеников: они сами собирают электронику и&nbsp;прошивку</li>
+    </ol>
+    <p class="big">Наша технология позволяет дать вторую жизнь старым принтерам <span class="nw">Hercules H18</span></p>
   </div>
 
   <div class="card product">
     <div class="label">Что продаём</div>
-    <p class="lead">Инструкцию двойного назначения</p>
-    <div class="dual">
-      <div><b>Урок</b>34&nbsp;часа: ученики собирают электронику и прошивку</div>
-      <div><b>Принтер</b>школа получает современный принтер с ИИ</div>
-    </div>
-    <table class="prices">
-      <tr><td>Инструкция и курс</td><td>5&nbsp;900&nbsp;₽</td></tr>
-      <tr><td>Комплект с деталями</td><td>34&nbsp;900&nbsp;₽</td></tr>
-    </table>
+    <p class="sell">Мы продаём технологию модернизации</p>
+    <ol class="inside"><li>Пошаговая <b>инструкция</b> с&nbsp;фото</li><li><b>Файлы деталей</b> и&nbsp;готовые настройки Klipper</li><li><b>Программа курса</b> для учеников</li></ol>
   </div>
 
   <div class="card econ">
     <div class="label">Экономика проекта</div>
-    <div class="kpis">
-      <div class="kpi"><b>19&nbsp;586&nbsp;₽</b><span>детали прототипа</span></div>
-      <div class="kpi"><b>26&nbsp;500&nbsp;₽</b><span>себестоимость комплекта</span></div>
-      <div class="kpi"><b>8&nbsp;400&nbsp;₽</b><span>прибыль с комплекта</span></div>
-      <div class="kpi"><b>90&nbsp;%</b><span>маржа инструкции</span></div>
-      <div class="kpi"><b>96&nbsp;000&nbsp;₽</b><span>вложения в запуск</span></div>
-      <div class="kpi"><b>1&nbsp;год</b><span>окупаемость</span></div>
+    <div class="eco">
+      <div class="r"><b>95&nbsp;%</b><span>маржа лицензии: ни&nbsp;склада, ни&nbsp;доставки</span></div>
+      <div class="r"><b>2&nbsp;продажи</b><span>и&nbsp;запуск окупился</span></div>
+      <div class="r"><b>10&nbsp;школ</b><span>в&nbsp;2027 году: 550&nbsp;000&nbsp;₽ выручки</span></div>
     </div>
-    <div class="plan">
-      <div class="sub">План выручки</div>
-      <div class="bars">
-      <div class="bar"><div class="y">2027<span>30&nbsp;школ</span></div><div class="track"><div class="fill" style="width: 8%"></div><div class="v">0,5&nbsp;млн&nbsp;₽</div></div></div>
-      <div class="bar"><div class="y">2028<span>100&nbsp;школ</span></div><div class="track"><div class="fill" style="width: 25%"></div><div class="v">1,5&nbsp;млн&nbsp;₽</div></div></div>
-      <div class="bar"><div class="y">2029<span>250&nbsp;школ</span></div><div class="track"><div class="fill" style="width: 55%"></div><div class="v">3,2&nbsp;млн&nbsp;₽</div></div></div>
-      </div>
+    <div class="deal">
+      <div class="sub">Первый заказчик</div>
+      <div><p class="whom">Лицей №&nbsp;1523</p>
+      <p class="org">Предуниверситарий НИЯУ МИФИ</p></div>
+      <p class="ok">✓ Пилот уже согласован</p>
+      <p class="txt">Первое внедрение технологии пройдёт в&nbsp;нашем лицее</p>
     </div>
   </div>
 </section>
@@ -204,8 +238,8 @@ body.preview .fold { display: block; }
       <b>Чемпионат «3D Профи»</b>
       Направление «Тюнинг»
       <div><div class="price">
-        <div class="now">34&nbsp;900&nbsp;₽</div>
-        <div class="was">комплект вместо 70&nbsp;000&nbsp;₽ за новый</div>
+        <div class="now">55&nbsp;000&nbsp;₽</div>
+        <div class="was">цена инструкции</div>
       </div></div>
     </div>
   </div>
@@ -222,23 +256,14 @@ body.preview .fold { display: block; }
   </div>
 
   <div class="row three">
-    <div class="card for">
-      <div class="label">Рынок</div>
-      <ol>
-        <li><span class="num">20&nbsp;000</span> «Точек роста» в&nbsp;школах</li>
-        <li><span class="num">464</span> «Кванториума»</li>
-        <li><span class="num">329</span> «IT-кубов»</li>
-        <li>Вузы и мастерские</li>
-      </ol>
-    </div>
     <div class="illus"><img src="img/stand_printer.png" alt=""></div>
     <div class="card">
-      <div class="label">Польза для клиента</div>
+      <div class="label">Что получает наш клиент</div>
       <ol>
-        <li><b>Экономия 35&nbsp;100&nbsp;₽</b> на каждом принтере</li>
-        <li><b>Курс 34&nbsp;часа:</b> 2&nbsp;900&nbsp;₽ на ученика</li>
-        <li><b>Без списания:</b> рама служит дальше</li>
-        <li><b>Ремонт своими силами:</b> детали в продаже</li>
+        <li><b>Экономия около 43&nbsp;500&nbsp;₽</b> на каждом принтере парка</li>
+        
+        <li><b>Современный принтер:</b> Klipper, автокалибровка, камера с&nbsp;ИИ</li>
+        <li><b>Готовый курс</b> для учеников</li>
       </ol>
     </div>
   </div>
@@ -249,13 +274,12 @@ body.preview .fold { display: block; }
       <figcaption class="tag">Hefest в мастерской</figcaption>
     </figure>
     <div class="card who">
-      <div class="label">Кто пользователь</div>
+      <div class="label">Конечный пользователь</div>
       <ol>
         <li><b>Школы</b></li>
         <li><b>Инженерные центры</b></li>
         <li><b>«Кванториумы»</b></li>
       </ol>
-      <p class="model">у которых остались принтеры <b class="nw">Hercules H18</b></p>
     </div>
   </div>
 </section>
@@ -264,13 +288,12 @@ body.preview .fold { display: block; }
   <div class="card done">
     <div class="label orange">Что сделали</div>
     <ol>
-      <li>Первая <b>бизнес-стратегия</b></li>
+      <li>Собрали <b>экспериментальную версию</b> продукта</li>
       <li>Улучшенная <b>печатная голова</b></li>
       <li>Обновлённая <b>электроника</b></li>
-      <li>Своя <b>прошивка</b> на Klipper</li>
-      <li>Подключена <b>камера</b></li>
+      <li>Заменили <b>прошивку</b> на Klipper</li>
+      <li>Подключена <b>камера с&nbsp;ИИ</b> для контроля печати</li>
     </ol>
-    <div class="live"><b>Принтер собран,<br>испытан и работает</b>Он стоит рядом со стендом</div>
   </div>
 
   <div class="card heads">
