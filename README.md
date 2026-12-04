@@ -46,6 +46,7 @@ Team name: **«Печатники»**. Captain: Курышев Андрей Ва
 | `mainboard/` | Sizes and mounting holes of the MKS Gen V1.4 and the SKR 3 EZ, and a printed adapter frame that puts the SKR 3 EZ on the standoffs of the old board ([`mainboard/README.md`](mainboard/README.md)). |
 | `submission/` | Application for the "3D Profi" championship: presentation and project description (in Russian). |
 | `ai/` | **Hercules AI** — the camera subsystem: print failure detection with a pretrained neural network, our temporal decision engine, Moonraker integration (verified pause), local web dashboard, evaluation on recorded prints. See [`ai/README.md`](ai/README.md). |
+| `phone/` | **Hefest Android app:** printer control over Moonraker on the home Wi-Fi (temperatures, fans, light, speed, motion, files, print start/pause/stop) with our own printer and head renders, plus the Hercules AI camera (live view, guard status, start check, incidents). See [`phone/README.md`](phone/README.md). |
 
 ---
 
