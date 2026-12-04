@@ -142,9 +142,11 @@ ol li::before { content: counter(n, decimal-leading-zero); position: absolute; l
   padding: 2.6mm 6mm 3mm; font-size: 12mm; font-weight: 700; line-height: 1.15; }
 .next li { font-size: 14.5mm; margin-bottom: 5mm; }
 .next li:last-child { margin-bottom: 0; }
-.qr { display: flex; align-items: center; gap: 10mm; margin-top: 9mm; padding-top: 9mm; border-top: 0.5mm solid var(--line); }
-.qr img { width: 60mm; height: 60mm; border-radius: 3mm; display: block; flex: 0 0 auto; }
-.qr b { font-family: "Benzin"; font-weight: 700; font-size: 15mm; line-height: 1.15; color: var(--teal); }
+.qr { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-top: 9mm; padding-top: 9mm; border-top: 0.5mm solid var(--line); }
+.qr .q { display: flex; align-items: center; gap: 5mm; }
+.qr img { width: 54mm; height: 54mm; border-radius: 3mm; display: block; flex: 0 0 auto; }
+.qr b { font-family: "Benzin"; font-weight: 700; font-size: 12.5mm; line-height: 1.15; color: var(--teal); }
+.qr b span { display: block; font-family: "Montserrat"; font-weight: 700; font-size: 11.5mm; color: var(--orange); margin-top: 2mm; }
 
 /* линии сгиба: только в превью, в печатном PDF их нет */
 .fold { display: none; position: absolute; top: 0; bottom: 0; width: 0; border-left: 0.8mm dashed rgba(255, 255, 255, 0.55); }
@@ -311,7 +313,10 @@ ol li { padding-left: 38mm; }
       <li>Разработка документации</li>
       <li>Разработка понятной детальной инструкции по сборке</li>
     </ol>
-    <div class="qr"><img src="img/qr.png" alt=""><b>Все материалы проекта</b></div>
+    <div class="qr">
+      <div class="q"><img src="img/qr.png" alt=""><b>Все материалы проекта</b></div>
+      <div class="q"><img src="img/qr_telegram.png" alt=""><b>Telegram<span>@Hefestbuild</span></b></div>
+    </div>
   </div>
 </section>
 
