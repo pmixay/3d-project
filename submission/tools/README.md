@@ -22,7 +22,7 @@
 
 **Оформление текста:** в материалах заявки не используются длинное и среднее тире (только обычный дефис «-») и маркеры списков в виде точек: списки в описании нумерованные.
 
-Презентация правится вручную в PowerPoint; нужны шрифты Benzin и Montserrat из папки `fonts/`. После правок пересохранить PDF.
+Презентация собирается скриптом `make_presentation.py` в стиле стенда (палитра «Посейдон»): тексты и цифры правятся в скрипте, картинки берутся из `../stand/img/` и `../materials/img/`. Для PDF нужны установленные шрифты Benzin и Montserrat из папки `fonts/`.
 
 ```bash
 cd submission/tools
@@ -30,6 +30,7 @@ python3 make_docx.py      # описание проекта .docx
 node make_head_pdf.mjs    # пояснительная записка к голове .pdf (нужны pandoc и playwright)
 node make_stand.mjs       # стенд: ../Hefest_stend.pdf (баннер 1600 x 1000 мм) и ../stand/preview.png из ../stand/stand.html
 python3 cutout_bg.py in.jpg out.png preview.png   # убрать серый фон со скриншота из САПР
+python3 make_presentation.py   # презентация ../Hefest_prezentaciya.pptx
 soffice --headless --convert-to pdf --outdir .. ../Hefest_prezentaciya.pptx   # PDF из презентации; шрифты из fonts/ должны быть установлены
 # рендеры головы: node render_head.mjs <голова.glb> head_views.json ../materials/img   (голова.glb: python3 ../../model/tools/head_glb.py <parts_dir> голова.glb --by-part --board=<официальная CAD-модель EBB42 GEN2>)
 # схема крепления крышки: голова.glb с ключом --exploded, вид hefest_head_cover_mount, затем python3 head_cover_mount.py <рендер.png> ../materials/img/hefest_head_cover_mount.png
