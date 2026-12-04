@@ -25,6 +25,7 @@ const views = {
   rear_iso: [[-420, 900, 420], [182, 170, 200], null],
   // [.., .., .., { size: viewport [w, h], scale: device pixels per CSS pixel, crop: cut to what is drawn }]
   stand_printer: [[700, -700, 900], [182, 175, 215], 'psu|cable', { size: [1000, 1150], scale: 2, crop: true }],
+  pres_printer_right: [[1150, -520, 760], [182, 175, 215], 'psu|cable', { size: [1100, 1150], scale: 2, crop: true }],
 };
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const [name, [pos, tgt, hide, opt = {}]] of Object.entries(views)) {

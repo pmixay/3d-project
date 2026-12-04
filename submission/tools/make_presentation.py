@@ -271,8 +271,7 @@ text(s, 7.45, 5.8, 2.75, 0.42, ["Hefest в мастерской"], size=12, font
 
 # ---------- 4. what changed ----------
 s = slide(BG1, "Механика осталась, остальное новое", 4)
-picture_fit(s, os.path.join(MAT, "printer_right.png") if os.path.exists(os.path.join(MAT, "printer_right.png"))
-            else os.path.join(IMG, "stand_printer.png"), M - 0.2, 1.35, 4.9, 5.4)
+picture_fit(s, os.path.join(MAT, "pres_printer_right.png"), M, 1.45, 4.5, 5.35)
 X = 5.4
 text(s, X, 1.55, 7.3, 0.4, ["Оставили"], size=17, font=HEAD, color=PEARL)
 y = chips(s, X, 2.05, SW - M - X, ["Стальная рама", "Рельсы X и Y", "Ось Z", "Стол", "Моторы NEMA17", "Дисплей"])
