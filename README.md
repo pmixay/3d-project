@@ -14,12 +14,12 @@ All components, prices and order numbers are in one spreadsheet, [`Hefest_komple
 
 | Stage | What it covers | Total |
 | :--- | :--- | ---: |
-| Stage 1 | Hotend, extruder, power supply, part cooling, lighting | 8 602 ₽ |
+| Stage 1 | Hotend, extruder, power supply, part cooling | 6 121 ₽ |
 | Stage 2 | Mainboard with 5 drivers, toolhead board, bed probe, nozzle, nozzle cleaning, hotend fan, camera | 13 465 ₽ |
-| **Total** | | **22 067 ₽** |
+| **Total** | | **19 586 ₽** |
 
 - **Stage 2:** 11 865 ₽ is what was actually paid (five orders of November 10, 2026, delivery November 22–24, plus the hotend fan). The camera is counted at 1 600 ₽; the spreadsheet still lists it as to be bought, although the team has it now.
-- **Stage 1:** the spreadsheet holds the actual purchase prices.
+- **Stage 1:** the spreadsheet holds the actual purchase prices: hotend 2 571 ₽, extruder motor 719 ₽, 5015 blower 279 ₽. The LED strip is not installed and is not counted.
 - The BTT Pi board and the new belts are counted at zero cost.
 
 ## Team
@@ -30,7 +30,7 @@ Team name: **«Печатники»**. Captain: Курышев Андрей Ва
 | :--- | :--- |
 | Ляхов Еремей Константинович | Electronics: modernised the electronics and moved the printer to Klipper. |
 | Курышев Андрей Валерьевич (captain) | Design engineer: designed the print head and the part-cooling system. |
-| Ворновский Илья Андреевич | Assembly: assembled the printer and implemented bed calibration, nozzle cleaning and lighting. |
+| Ворновский Илья Андреевич | Assembly: assembled the printer and implemented bed calibration and nozzle cleaning. |
 | Голубев Павел Александрович | Computer vision: developed the computer-vision system, so the printer sees defects itself and stops the print. |
 | Кузнецов Пётр Алексеевич | Purchasing: bought the components and helped with the programming. |
 
@@ -59,7 +59,7 @@ Team name: **«Печатники»**. Captain: Курышев Андрей Ва
 2. **Feeder:** printed `K3D Minifeeder` extruder + `NEMA14` 36 mm stepper (round pancake, 10T gear, 98 g) + BMG gear set (50:10 reduction, 5:1 ratio).
 3. **Electronics:** SKR 3 EZ mainboard with `EZ2209` drivers, EBB42 GEN2 toolhead board (extruder driver and accelerometer on board), BTT Pi v1.2 host.
 4. **Cooling:** one 24 V `5015` blower for the part and a `3010` fan for the hotend heatsink.
-5. **Power and lighting:** `MeanWell LRS-350-24` power supply (24 V, 350 W) and `Navigator SMD 2835` LED strip (24 V): two strips on the `FAN0` and `FAN1` ports of the mainboard, dimmable from Fluidd. The stock printer ran on 12 V; the rebuild moves it to 24 V.
+5. **Power:** `MeanWell LRS-350-24` power supply (24 V, 350 W). The stock printer ran on 12 V; the rebuild moves it to 24 V. Chamber lighting is not installed; the config keeps the `FAN0` and `FAN1` ports of the mainboard for two 24 V LED strips.
 6. **Belts:** the GT2 belts on X and Y are replaced with new ones.
 7. **Bed probe and nozzle cleaning:** BIQU MicroProbe V2 and silicone wiper brushes.
 8. **Camera:** Creality Nebula Camera (model NC01) for machine-learning defect detection — see section 4.3.
@@ -145,7 +145,7 @@ A toolhead board with a single cable is the industry-standard architecture (Bamb
 - **Mainboard firmware.** The SKR 3 EZ runs Klipper as a USB-to-CAN bridge. Its CAN transceiver is on PB8/PB9, separate from USB on PA11/PA12.
 - **Kinematics and homing.** The machine is an H-bot; Klipper drives it with `kinematics: corexy`, the same equations. An H-bot gantry racks under acceleration, so the starting limits are `max_velocity: 200` and `max_accel: 3000`, to be raised after input shaper calibration. X has no switch and homes sensorless (TMC2209 StallGuard); Y homes on the microswitch at the rear of the right rail; Z homes with the MicroProbe over the bed centre, and the microswitch at the bottom of Z travel is a safety stop only.
 - **Fans.** The 5015 part blower is on `FAN0` of the toolhead board and the 3010 heatsink fan on `FAN1`, both 2-pin, with the `VFAN` jumpers on VIN. Without a tachometer a stalled heatsink fan is not detected; moving the 3010 to the 3-pin `FAN2` port brings that back.
-- **LED strips.** Two strips on `FAN0` and `FAN1` of the SKR 3 EZ, with the V-FAN jumper on VIN (24 V). Keep each strip under about 1 A.
+- **LED strips (not installed).** The config keeps `FAN0` and `FAN1` of the SKR 3 EZ for two 24 V strips, with the V-FAN jumper on VIN. Keep each strip under about 1 A.
 - **Filament runout sensor.** On `E0DET` of the SKR 3 EZ (+5V, GND, signal on PC2). The v2 sensor ([`filament_sensor/`](filament_sensor/)) keeps this port for its switch and adds an encoder on `E1DET` (PA0), read by the `[flow_guard]` module in [`klipper/extras/`](klipper/extras/).
 - **Heated bed.** The stock Hercules ran on 12 V. If the bed heater is the stock 12 V one, at 24 V it draws twice the current and four times the power: measure its resistance before the first heat-up. Until then the config limits it to `max_power: 0.25`.
 - **Config and firmware.** The files from the machine are in [`klipper/`](klipper/README.md): `printer.cfg`, `moonraker.conf`, the BTT Pi system changes and the three firmware builds.

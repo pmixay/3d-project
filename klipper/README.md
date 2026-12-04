@@ -32,7 +32,7 @@ Jumpers:
 | Board | Jumper | Position | Why |
 | :--- | :--- | :--- | :--- |
 | SKR 3 EZ | VUSB | off | The board is powered from 24 V. With the jumper on it draws power from the Pi through USB. |
-| SKR 3 EZ | V-FAN | VIN | 24 V on the fan ports, which feed the LED strips. |
+| SKR 3 EZ | V-FAN | VIN | 24 V on the fan ports, for the LED strips (not installed yet). |
 | SKR 3 EZ | DIAG, next to the X driver | on | Sensorless homing of X. |
 | EBB42 GEN2 | USB/CAN | USB | The board talks to the Pi over USB for now. |
 | EBB42 GEN2 | VPROBE | 5 V | Set before the probe is plugged in: the other position puts 24 V on the port. |
@@ -69,8 +69,8 @@ SKR 3 EZ:
 | Y endstop | Y-STOP | PC3 |
 | Z-max safety switch | Z-STOP | PC0 |
 | Bed heater, bed thermistor | BED, TB | PD7, PA1 |
-| LED strip 1 (`led1`) 🔧 | FAN0 | PB7 |
-| LED strip 2 (`led2`) 🔧 | FAN1 | PB6 |
+| LED strip 1 (`led1`), not installed | FAN0 | PB7 |
+| LED strip 2 (`led2`), not installed | FAN1 | PB6 |
 | Filament runout sensor 🔧 | E0DET (+5V, GND, signal) | PC2 |
 | Encoder of the v2 filament sensor (planned) | E1DET (+5V, GND, signal) | PA0 |
 | Stock display (ST7920 and encoder) | EXP1, EXP2 | see `[board_pins]` in `printer.cfg` |
@@ -93,7 +93,7 @@ EBB42 GEN2 (pins carry the prefix `EBB:` in `printer.cfg`):
 Notes:
 
 - **Fans.** Both fans are 2-wire, on 2-pin ports, so there is no tachometer and a stalled heatsink fan is not detected. The 3-pin port with a tachometer is FAN2 (PB4, tachometer PB9): moving the 3010 there brings that back. The heatsink fan runs above 50 °C.
-- **LED strips.** Dimmable from Fluidd, off at start. Keep each strip under about 1 A (strip watts ÷ 24 V): that is the limit of a fan port.
+- **LED strips.** Not installed yet; the outputs are configured. Dimmable from Fluidd, off at start. Keep each strip under about 1 A (strip watts ÷ 24 V): that is the limit of a fan port.
 - **Filament sensor.** `[filament_switch_sensor filament_sensor]`, `switch_pin: ^PC2`, pauses on runout; Fluidd's `RESUME` refuses to continue while it reads empty. With nothing connected it reads "detected" (pull-up) ❓: check the polarity with the real sensor, `QUERY_FILAMENT_SENSOR SENSOR=filament_sensor`. The v2 sensor wires its switch C + NO, which needs `switch_pin: ^!PC2`, and adds `[include flow_guard.cfg]`; the steps are at the top of [`flow_guard.cfg`](flow_guard.cfg).
 - **MicroProbe.** It was deployed and retracted from Fluidd on 02.12. Not yet verified with `QUERY_PROBE` and `PROBE_ACCURACY`. The offsets come from [`head/README.md`](../head/README.md): `x_offset: -17.9`, `y_offset: -13.6`; the signs still need checking.
 

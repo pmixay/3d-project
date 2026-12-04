@@ -116,23 +116,30 @@ ol li::before { content: counter(n, decimal-leading-zero); position: absolute; l
 .row .card { min-height: 0; display: flex; flex-direction: column; font-size: 15mm; line-height: 1.24; }
 .row .card ol { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; }
 .row ol li { margin-bottom: 0; }
-.row .card.who { font-size: 14.5mm; }
+.row .card.who { font-size: 21mm; }
+.row .card.who ol { flex: 0 0 auto; gap: 10mm; }
+.who li::before { top: 5.5mm; }
+.who .model { margin-top: auto; border: 0.7mm solid var(--orange); border-radius: 7mm; padding: 7mm 10mm 8mm;
+  font-family: "Benzin"; font-weight: 700; font-size: 16mm; line-height: 1.15; color: var(--orange); }
+.who .model b { font-weight: 800; }
 .row .card.for { font-size: 16mm; }
 .num { color: var(--orange); font-weight: 700; }
 
 /* ---------- правая створка ---------- */
 .done { flex: 0 0 auto; }
-.done li { font-size: 15mm; margin-bottom: 6.5mm; }
+.done li { font-size: 15mm; margin-bottom: 5.5mm; }
 .done li:last-child { margin-bottom: 0; }
+.live { margin-top: 10mm; border: 0.7mm solid var(--orange); border-radius: 7mm; padding: 7mm 10mm 8mm; font-size: 13.5mm; font-weight: 600; line-height: 1.2; }
+.live b { display: block; font-family: "Benzin"; font-weight: 700; font-size: 16mm; line-height: 1.12; color: var(--orange); margin-bottom: 3mm; }
 .heads { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 .heads .pics { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 4mm; }
 .heads .pics img { height: 100%; max-width: 49%; object-fit: contain; }
 .next { flex: 0 0 auto; }
-.sensor { display: flex; align-items: center; gap: 5mm; margin: -2mm -4mm 0 -6mm; }
-.sensor img { width: 60%; flex: 0 0 auto; display: block; }
+.sensor { display: flex; align-items: center; gap: 4mm; margin: 1mm 0 0 -8mm; }
+.sensor img { width: 46%; flex: 0 0 auto; display: block; }
 .sensor div { font-size: 13.5mm; line-height: 1.22; }
-.status { display: inline-block; margin: 3mm 0 9mm; border: 0.7mm solid var(--orange); color: var(--orange); border-radius: 20mm;
-  padding: 2.4mm 8mm 3mm; font-size: 12.5mm; font-weight: 700; line-height: 1.15; }
+.status { display: inline-block; margin-top: 3mm; border: 0.7mm solid var(--orange); color: var(--orange); border-radius: 6mm;
+  padding: 2.6mm 6mm 3mm; font-size: 12mm; font-weight: 700; line-height: 1.15; }
 .next li { font-size: 14.5mm; margin-bottom: 5mm; }
 .next li:last-child { margin-bottom: 0; }
 .qr { display: flex; align-items: center; gap: 10mm; margin-top: 9mm; padding-top: 9mm; border-top: 0.5mm solid var(--line); }
@@ -169,11 +176,11 @@ body.preview .fold { display: block; }
   <div class="card econ">
     <div class="label">Экономика проекта</div>
     <div class="kpis">
-      <div class="kpi"><b>22&nbsp;067&nbsp;₽</b><span>детали прототипа</span></div>
-      <div class="kpi"><b>29&nbsp;000&nbsp;₽</b><span>себестоимость комплекта</span></div>
-      <div class="kpi"><b>5&nbsp;900&nbsp;₽</b><span>прибыль с комплекта</span></div>
+      <div class="kpi"><b>19&nbsp;586&nbsp;₽</b><span>детали прототипа</span></div>
+      <div class="kpi"><b>26&nbsp;500&nbsp;₽</b><span>себестоимость комплекта</span></div>
+      <div class="kpi"><b>8&nbsp;400&nbsp;₽</b><span>прибыль с комплекта</span></div>
       <div class="kpi"><b>90&nbsp;%</b><span>маржа инструкции</span></div>
-      <div class="kpi"><b>100&nbsp;000&nbsp;₽</b><span>вложения в запуск</span></div>
+      <div class="kpi"><b>96&nbsp;000&nbsp;₽</b><span>вложения в запуск</span></div>
       <div class="kpi"><b>1&nbsp;год</b><span>окупаемость</span></div>
     </div>
     <div class="plan">
@@ -216,7 +223,7 @@ body.preview .fold { display: block; }
 
   <div class="row three">
     <div class="card for">
-      <div class="label">Для кого проект</div>
+      <div class="label">Рынок</div>
       <ol>
         <li><span class="num">20&nbsp;000</span> «Точек роста» в&nbsp;школах</li>
         <li><span class="num">464</span> «Кванториума»</li>
@@ -244,25 +251,26 @@ body.preview .fold { display: block; }
     <div class="card who">
       <div class="label">Кто пользователь</div>
       <ol>
-        <li><b>Учителя:</b> принтер готов к уроку без настройки</li>
-        <li><b>Школьники и студенты:</b> учатся на настоящем принтере</li>
-        <li><b>Инженеры:</b> печатают прототипы и детали</li>
+        <li><b>Школы</b></li>
+        <li><b>Инженерные центры</b></li>
+        <li><b>«Кванториумы»</b></li>
       </ol>
+      <p class="model">у которых остались принтеры <b class="nw">Hercules H18</b></p>
     </div>
   </div>
 </section>
 
 <section class="panel right">
   <div class="card done">
-    <div class="label orange">Сделано на чемпионате</div>
+    <div class="label orange">Что сделали</div>
     <ol>
-      <li><b>Своя печатная голова</b> Hefest</li>
-      <li>Электроника 32 бита, питание 24 В</li>
-      <li>Прошивка <b>Klipper</b> вместо Marlin</li>
-      <li><b>Один кабель</b> к голове вместо жгута</li>
-      <li>Автокалибровка стола, очистка сопла</li>
-      <li><b>Камера с ИИ:</b> пауза при дефекте</li>
+      <li>Первая <b>бизнес-стратегия</b></li>
+      <li>Улучшенная <b>печатная голова</b></li>
+      <li>Обновлённая <b>электроника</b></li>
+      <li>Своя <b>прошивка</b> на Klipper</li>
+      <li>Подключена <b>камера</b></li>
     </ol>
+    <div class="live"><b>Принтер собран,<br>испытан и работает</b>Он стоит рядом со стендом</div>
   </div>
 
   <div class="card heads">
@@ -272,15 +280,13 @@ body.preview .fold { display: block; }
 
   <div class="card next">
     <div class="label">Перспективы</div>
-    <div class="sensor">
-      <img src="img/stand_sensor.png" alt="">
-      <div><b>Датчик филамента</b> заметит обрыв, застревание и засор сопла</div>
-    </div>
-    <div class="status">Спроектирован, ещё не собран</div>
     <ol>
-      <li>Инструкции для других моделей</li>
-      <li>Установка «под ключ» от 49&nbsp;900&nbsp;₽</li>
-      <li><b>1&nbsp;000&nbsp;школ</b> сэкономят бюджету 35&nbsp;млн&nbsp;₽</li>
+      <li>Проведение калибровки и тестов конструкции</li>
+      <li>Доработка недостающих узлов
+        <div class="sensor"><img src="img/stand_sensor.png" alt=""><div><b>Датчик филамента</b><span class="status">Спроектирован,<br>ещё не собран</span></div></div>
+      </li>
+      <li>Разработка документации</li>
+      <li>Разработка понятной детальной инструкции по сборке</li>
     </ol>
     <div class="qr"><img src="img/qr.png" alt=""><b>Все материалы проекта</b></div>
   </div>
